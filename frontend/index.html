@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>CarShare - Каталог автомобилей</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+    <!-- Экран загрузки -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">CarShare</div>
+            <div class="loading-line">
+                <div class="loading-line-progress" id="loadingProgress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основной интерфейс - изначально скрыт -->
+    <div id="app" style="display: none;">
+        <!-- Главный экран -->
+        <div id="dashboard" class="page active">
+            <div class="header">
+                <div class="header-top">
+                    <h1 class="logo">CarShare</h1>
+                    <div class="user-profile">
+                        <img id="user-avatar" src="" alt="Avatar" class="user-avatar" onerror="this.style.display='none'">
+                        <span id="username" class="username">@username</span>
+                    </div>
+                </div>
+                <div class="balance">
+                    <div class="balance-amount">$0.00</div>
+                    <div class="balance-label">Общий баланс</div>
+                </div>
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('info')">Информация</button>
+                    <button class="tab" onclick="switchTab('fleet')">Мой флот</button>
+                </div>
+            </div>
+
+            <!-- Контент для вкладки "Информация" -->
+            <div id="info-content" class="tab-content active">
+                <div class="content">
+                    <div class="stats-card">
+                        <h3>Ваша доля в автопарке</h3>
+                        <div class="pie-chart">
+                            <div class="chart-container">
+                                <canvas id="fleetChart" width="100" height="100"></canvas>
+                                <div class="chart-center">0%</div>
+                            </div>
+                            <div class="chart-legend">
+                                <div class="legend-item">
+                                    <span class="legend-color your-fleet"></span>
+                                    Ваши авто (0)
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color total-fleet"></span>
+                                    Общий парк (8)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid-small">
+                        <div class="stat-item-small">
+                            <div class="stat-value-small">$0.00</div>
+                            <div class="stat-label-small">Доход за месяц</div>
+                        </div>
+                        <div class="stat-item-small">
+                            <div class="stat-value-small">0%</div>
+                            <div class="stat-label-small">Общая доходность</div>
+                        </div>
+                    </div>
+
+                    <div class="activity-section">
+                        <h3>Последние операции</h3>
+                        <div class="activity-list">
+                            <!-- Будет заполнено через JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Контент для вкладки "Мой флот" -->
+            <div id="fleet-content" class="tab-content">
+                <div class="content">
+                    <div class="fleet-stats">
+                        <div class="fleet-stat-card">
+                            <div class="fleet-stat-value">0</div>
+                            <div class="fleet-stat-label">Всего автомобилей</div>
+                        </div>
+                        <div class="fleet-stat-card">
+                            <div class="fleet-stat-value">0</div>
+                            <div class="fleet-stat-label">Активных</div>
+                        </div>
+                        <div class="fleet-stat-card">
+                            <div class="fleet-stat-value">0</div>
+                            <div class="fleet-stat-label">На обслуживании</div>
+                        </div>
+                    </div>
+
+                    <div class="my-cars-list">
+                        <h3>Ваши автомобили</h3>
+                        <div class="car-list">
+                            <!-- Будет заполнено через JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Каталог автомобилей -->
+        <div id="catalog" class="page">
+            <div class="page-header">
+                <button class="back-button" onclick="goBack()">←</button>
+                <h2>Каталог автомобилей</h2>
+            </div>
+
+            <div class="filters">
+                <button class="filter-btn active" onclick="filterCars('all')">Все</button>
+                <button class="filter-btn" onclick="filterCars('economy')">Эконом</button>
+                <button class="filter-btn" onclick="filterCars('premium')">Премиум</button>
+            </div>
+
+            <div class="cars-grid">
+                <!-- Контент будет сгенерирован через JavaScript -->
+            </div>
+        </div>
+
+        <!-- Детали автомобиля -->
+        <div id="car-details" class="page">
+            <div class="page-header" style="position: relative; z-index: 1000;">
+                <button class="back-button" onclick="goBack()">←</button>
+                <h2>Детали автомобиля</h2>
+            </div>
+
+            <div class="car-detail-image">
+                <!-- Изображение будет загружено через JavaScript -->
+            </div>
+
+            <div class="car-detail-info">
+                <h2>Название автомобиля</h2>
+                <div class="car-status active">Статус</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">$0</div>
+                    <div class="stat-label">Стоимость доли</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Год выпуска</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">0%</div>
+                    <div class="stat-label">Доходность</div>
+                </div>
+            </div>
+
+            <div class="description-section">
+                <h3>Описание</h3>
+                <p>Описание автомобиля</p>
+                <div class="car-specs">
+                    <div class="spec-item">
+                        <span class="spec-label">Пробег:</span>
+                        <span class="spec-value">0 км</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Класс:</span>
+                        <span class="spec-value">Класс</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Доступно долей:</span>
+                        <span class="spec-value">0 из 0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ИСПРАВЛЕНО: убрана дублирующаяся кнопка -->
+            <button class="action-btn buy">Купить</button>
+        </div>
+
+        <!-- Кошелек -->
+        <div id="wallet" class="page">
+            <div class="page-header">
+                <button class="back-button" onclick="goBack()">←</button>
+                <h2>Кошелек</h2>
+            </div>
+
+            <div class="balance-card">
+                <div class="balance-amount-large">$0.00</div>
+                <div class="balance-label">Доступно для вывода</div>
+            </div>
+
+            <div class="wallet-actions">
+                <button class="wallet-btn deposit" onclick="showCryptoModal()">
+                    <span class="wallet-btn-icon">+</span>
+                    Пополнить баланс
+                </button>
+                <button class="wallet-btn withdraw" onclick="withdrawFunds()">
+                    <span class="wallet-btn-icon">→</span>
+                    Вывести средства
+                </button>
+            </div>
+
+            <!-- Кнопка получения прибыли -->
+            <div style="margin-bottom: 16px;">
+                <button id="claimIncomeBtn" onclick="claimIncome()" style="
+                    width: 100%;
+                    padding: 16px;
+                    background: #666666;
+                    border: none;
+                    border-radius: 12px;
+                    color: #999999;
+                    font-weight: 700;
+                    font-size: 16px;
+                    cursor: not-allowed;
+                    margin-bottom: 12px;
+                ">
+                    Получить прибыль
+                </button>
+            </div>
+
+            <div style="margin-bottom: 24px;">
+                <button onclick="addDemoFunds()" style="
+                    width: 100%;
+                    padding: 14px;
+                    background: transparent;
+                    border: 1px solid #00FF00;
+                    border-radius: 12px;
+                    color: #00FF00;
+                    font-weight: 600;
+                    font-size: 14px;
+                    cursor: pointer;
+                ">
+                    🎯 Быстрое пополнение (+$100)
+                </button>
+            </div>
+
+            <!-- ЗАКОММЕНТИРОВАННАЯ СЕКЦИЯ ИСТОРИИ ОПЕРАЦИЙ В КОШЕЛЬКЕ -->
+            <!--
+            <div class="activity-section">
+                <h3>История операций</h3>
+                <div class="activity-list">
+                </div>
+            </div>
+            -->
+        </div>
+
+        <!-- Профиль -->
+        <div id="profile" class="page">
+            <div class="page-header">
+                <button class="back-button" onclick="goBack()">←</button>
+                <h2>Профиль</h2>
+            </div>
+
+            <div class="profile-section">
+                <div class="profile-item">
+                    <div class="profile-label">Имя пользователя</div>
+                    <div class="profile-value" id="profile-username">@username</div>
+                </div>
+                <div class="profile-item">
+                    <div class="profile-label">ID кошелька</div>
+                    <div class="profile-value">CSH-00000000</div>
+                </div>
+            </div>
+
+            <!-- Обновите блок информации в профиле -->
+            <div class="info-section">
+                <h3>Информация</h3>
+                <div class="info-list">
+                    <div class="info-item toggle-info" data-info-type="how-it-works">
+                        <span>Как это работает?</span>
+                        <span class="info-arrow">›</span>
+                    </div>
+                    <div class="info-content" id="how-it-works-content" style="display: none;">
+                        <div style="background: #2A2A2A; border-radius: 8px; padding: 16px; margin-top: 8px;">
+                            <strong>🚗 CarShare - инвестиционная платформа</strong><br><br>
+                            Как это работает:<br>
+                            1. Вы покупаете доли в автомобилях каршеринга<br>
+                            2. Автомобили работают в каршеринговой компании<br>
+                            3. Вы получаете % в день от стоимости доли<br>
+                            4. Через время вам возвращается вся сумма автомобиля<br><br>
+                            Минимальная инвестиция: $10<br>
+                            Доходность: до 7% в день
+                        </div>
+                    </div>
+                    
+                    <div class="info-item toggle-info" data-info-type="faq">
+                        <span>FAQ</span>
+                        <span class="info-arrow">›</span>
+                    </div>
+                    <div class="info-content" id="faq-content" style="display: none;">
+                        <div style="background: #2A2A2A; border-radius: 8px; padding: 16px; margin-top: 8px;">
+                            <strong>❓ Часто задаваемые вопросы</strong><br><br>
+                            Q: Как часто начисляется доход?<br>
+                            A: Ежедневно, % от стоимости доли<br><br>
+                            Q: Можно ли продать долю?<br>
+                            A: Нет, автомобиль автоматически продается через время<br><br>
+                            Q: Какие гарантии?<br>
+                            A: Все автомобили застрахованы<br><br>
+                            Q: Минимальный срок инвестиций?<br>
+                            A: 20 дней, затем автоматическая продажа и возврат средств
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> <!-- Закрывающий тег для профиля -->
+
+        <!-- Страница рефералов -->
+        <div id="referrals" class="page">
+            <div class="page-header">
+                <button class="back-button" onclick="goBack()">←</button>
+                <h2>Реферальная система</h2>
+            </div>
+
+            <div class="content">
+                <!-- Статистика -->
+                <div class="referral-stats-card">
+                    <h3>Ваша статистика</h3>
+                    <div class="referral-stats-grid">
+                        <div class="referral-stat-item">
+                            <div class="referral-stat-value" id="total-referrals">0</div>
+                            <div class="referral-stat-label">Всего рефералов</div>
+                        </div>
+                        <div class="referral-stat-item">
+                            <div class="referral-stat-value" id="active-referrals">0</div>
+                            <div class="referral-stat-label">С покупками</div>
+                        </div>
+                        <div class="referral-stat-item">
+                            <div class="referral-stat-value" id="referral-earnings">$0.00</div>
+                            <div class="referral-stat-label">Заработано</div>
+                        </div>
+                        <div class="referral-stat-item">
+                            <div class="referral-stat-value" id="referral-percentage">0%</div>
+                            <div class="referral-stat-label">Ваш процент</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Реферальная ссылка -->
+                <div class="referral-link-card">
+                    <h3>Ваша реферальная ссылка</h3>
+                    <div class="referral-link-container">
+                        <div class="referral-link-text" id="referral-link-text">
+                            Загрузка...
+                        </div>
+                    </div>
+                    <button class="share-btn" onclick="shareReferralLink()" id="share-link-btn">
+                        📤 Поделиться ссылкой
+                    </button>
+                </div>
+
+                <!-- Таблица процентов -->
+                <div class="referral-percentage-table">
+                    <h3>Уровни реферальной системы</h3>
+                    <table class="percentage-table">
+                        <thead>
+                            <tr>
+                                <th>Рефералов с покупками</th>
+                                <th>Ваш процент</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1-9</td>
+                                <td>0.1%</td>
+                            </tr>
+                            <tr>
+                                <td>10-19</td>
+                                <td>0.2%</td>
+                            </tr>
+                            <tr>
+                                <td>20-49</td>
+                                <td>0.2%</td>
+                            </tr>
+                            <tr>
+                                <td>50-99</td>
+                                <td>0.4%</td>
+                            </tr>
+                            <tr>
+                                <td>100+</td>
+                                <td>0.5%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Описание системы -->
+                <div class="referral-info">
+                    <h3>Как работает реферальная система?</h3>
+                    <div class="referral-steps">
+                        <div class="referral-step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <div class="step-title">Приглашайте друзей</div>
+                                <div class="step-description">Отправляйте свою реферальную ссылку друзьям в Telegram</div>
+                            </div>
+                        </div>
+                        <div class="referral-step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <div class="step-title">Друзья регистрируются</div>
+                                <div class="step-description">Друзья переходят по ссылке и регистрируются в приложении</div>
+                            </div>
+                        </div>
+                        <div class="referral-step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <div class="step-title">Друзья покупают авто</div>
+                                <div class="step-description">Когда ваш реферал покупает автомобиль, вы получаете статус</div>
+                            </div>
+                        </div>
+                        <div class="referral-step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <div class="step-title">Получаете процент</div>
+                                <div class="step-description">Вы получаете процент от дохода реферала со ВСЕХ его автомобилей</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="referral-note">
+                        <strong>💡 Важно:</strong> Вы получаете процент от общего дохода реферала со всех его автомобилей.
+                        Чем больше у реферала автомобилей, тем больше ваш доход!
+                    </div>
+                </div>
+
+                <!-- Список рефералов -->
+                <div class="referral-list-section" id="referral-list-section">
+                    <h3>Последние рефералы</h3>
+                    <div class="referral-list" id="referral-list">
+                        <!-- Будет заполнено через JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Навигация -->
+        <div class="bottom-nav">
+            <button class="nav-item active" onclick="showPage('dashboard')">
+                <img src="images/nav-home.png" alt="Главная" class="nav-icon-img" onerror="this.style.display='none'; this.parentElement.innerHTML='🏠<span class=\'nav-label\'>Главная</span>'">
+                <span class="nav-label">Главная</span>
+            </button>
+            <button class="nav-item" onclick="showPage('catalog')">
+                <img src="images/nav-catalog.png" alt="Каталог" class="nav-icon-img" onerror="this.style.display='none'; this.parentElement.innerHTML='🚗<span class=\'nav-label\'>Каталог</span>'">
+                <span class="nav-label">Каталог</span>
+            </button>
+            <button class="nav-item" onclick="showPage('wallet')">
+                <img src="images/nav-wallet.png" alt="Кошелек" class="nav-icon-img" onerror="this.style.display='none'; this.parentElement.innerHTML='💰<span class=\'nav-label\'>Кошелек</span>'">
+                <span class="nav-label">Кошелек</span>
+            </button>
+            <!-- НОВАЯ КНОПКА РЕФЕРАЛОВ -->
+            <button class="nav-item" onclick="showPage('referrals')">
+                <img src="images/nav-referrals.png" alt="Рефералы" class="nav-icon-img" onerror="this.style.display='none'; this.parentElement.innerHTML='👥<span class=\'nav-label\'>Рефералы</span>'">
+                <span class="nav-label">Рефералы</span>
+            </button>
+            <button class="nav-item" onclick="showPage('profile')">
+                <img src="images/nav-profile.png" alt="Профиль" class="nav-icon-img" onerror="this.style.display='none'; this.parentElement.innerHTML='👤<span class=\'nav-label\'>Профиль</span>'">
+                <span class="nav-label">Профиль</span>
+            </button>
+        </div>
+    </div> <!-- Закрывающий тег для #app -->
+
+    <script src="script.js"></script>
+</body>
+</html>

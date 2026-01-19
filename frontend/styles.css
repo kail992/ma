@@ -1,0 +1,2668 @@
+/* Общие стили */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #000000;
+    color: #FFFFFF;
+    line-height: 1.4;
+    font-weight: 500;
+}
+
+#app {
+    max-width: 400px;
+    margin: 0 auto;
+    position: relative;
+    min-height: 100vh;
+    background: #000000;
+}
+
+.page {
+    display: none;
+    padding: 16px;
+    padding-bottom: 80px;
+    min-height: 100vh;
+    background: #000000;
+    position: relative;
+    z-index: 10; /* Увеличиваем z-index для страниц */
+}
+
+.page.active {
+    display: block;
+}
+
+/* Шапка главной страницы */
+.header {
+    background: #000000;
+    padding: 16px 0 24px 0;
+    border-bottom: 1px solid #333333;
+}
+
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.logo {
+    font-weight: 800;
+    font-size: 24px;
+    color: #FFFFFF;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid #FFFFFF;
+}
+
+.username {
+    font-weight: 600;
+    font-size: 14px;
+    color: #FFFFFF;
+}
+
+.balance-amount {
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    color: #FFFFFF;
+}
+
+.balance-label {
+    color: #CCCCCC;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.tabs {
+    display: flex;
+    margin-top: 20px;
+    background: #1A1A1A;
+    border-radius: 8px;
+    padding: 4px;
+}
+
+.tab {
+    flex: 1;
+    padding: 8px 16px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: #CCCCCC;
+}
+
+.tab.active {
+    background: #FFFFFF;
+    color: #000000;
+}
+
+/* Карточки и контент */
+.content {
+    margin-top: 20px;
+}
+
+.stats-card, .activity-section {
+    background: #1A1A1A;
+    border: 1px solid #333333;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.stats-card h3, .activity-section h3 {
+    margin-bottom: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+/* Круговая диаграмма */
+.pie-chart {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.chart-container {
+    position: relative;
+    width: 100px;
+    height: 100px;
+}
+
+.chart-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-weight: 800;
+    font-size: 14px;
+    color: #FFFFFF;
+}
+
+.chart-legend {
+    flex: 1;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #FFFFFF;
+}
+
+.legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+.legend-color.your-fleet {
+    background: #FFFFFF;
+}
+
+.legend-color.total-fleet {
+    background: #666666;
+}
+
+/* Список операций */
+.activity-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #333333;
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    border: 1px solid #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+
+.activity-details {
+    flex: 1;
+}
+
+.activity-title {
+    font-size: 14px;
+    margin-bottom: 2px;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+
+.activity-date {
+    font-size: 12px;
+    color: #CCCCCC;
+    font-weight: 500;
+}
+
+.activity-amount {
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.positive {
+    color: #FFFFFF;
+}
+
+.negative {
+    color: #FF4444;
+}
+
+/* Каталог автомобилей */
+.page-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #333333;
+}
+
+.page-header h2 {
+    font-weight: 700;
+    font-size: 20px;
+    color: #FFFFFF;
+    margin: 0;
+}
+
+.back-button {
+    background: none;
+    border: none;
+    font-size: 24px;
+    margin-right: 12px;
+    cursor: pointer;
+    padding: 8px 12px 8px 8px;
+    font-weight: 600;
+    color: #FFFFFF;
+    z-index: 1000;
+    position: relative;
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.back-button:active {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+}
+
+.filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding-bottom: 4px;
+}
+
+.filter-btn {
+    padding: 8px 16px;
+    border: 1px solid #333333;
+    background: #1A1A1A;
+    border-radius: 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    color: #CCCCCC;
+}
+
+.filter-btn.active {
+    background: #FFFFFF;
+    color: #000000;
+    border-color: #FFFFFF;
+}
+
+/* Улучшенные стили для карточек автомобилей */
+.cars-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px; /* Увеличиваем расстояние между карточками */
+    margin-bottom: 20px;
+}
+
+.car-card {
+    background: #1A1A1A;
+    border: 1px solid #333333;
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: fit-content;
+    min-height: 260px;
+    z-index: 1; /* Добавили низкий z-index для карточек */
+}
+
+.car-image-section {
+    position: relative;
+    height: 125px; /* Увеличиваем еще больше */
+    background: linear-gradient(135deg, #2A2A2A 0%, #1A1A1A 100%);
+    overflow: visible;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.car-image {
+    width: 90%;
+    height: auto;
+    max-height: 140px; /* Увеличиваем максимальную высоту */
+    object-fit: contain;
+    transition: transform 0.3s ease;
+}
+
+.car-image-fallback {
+    width: 100%;
+    height: 140px; /* Увеличиваем высоту fallback */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px; /* Увеличиваем иконку */
+    background: #2A2A2A;
+    color: #FFFFFF;
+}
+
+.car-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 8px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    z-index: 5; /* Уменьшили с 2 до 5 */
+}
+
+/* Обновляем бейдж "эконом" */
+.car-badge.economy {
+    background: #FFFFFF; /* Белый фон */
+    color: #000000; /* Черный текст */
+    border: 1px solid #000000; /* Черная граница для контраста */
+}
+
+.car-badge.premium {
+    background: #FFD700;
+    color: #000000;
+}
+
+/* Информационная секция карточки */
+.car-info-section {
+    padding: 20px 16px 16px; /* Увеличиваем верхний отступ */
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: auto;
+    margin-top: 0;
+}
+
+.car-main-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.car-year-mileage {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #333333;
+}
+
+.car-year, .car-mileage {
+    font-size: 12px;
+    font-weight: 600;
+    color: #CCCCCC;
+}
+
+.car-brand-model {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.car-brand {
+    font-size: 13px;
+    font-weight: 600;
+    color: #CCCCCC;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.car-model {
+    font-size: 16px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin: 0;
+    line-height: 1.1;
+}
+
+/* Секция с ценой справа */
+.car-price-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    min-width: 80px;
+    text-align: right;
+    padding-top: 4px;
+}
+
+.car-price {
+    font-size: 18px;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.car-price-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #CCCCCC;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.car-yield {
+    font-size: 11px;
+    font-weight: 600;
+    color: #00FF00;
+    line-height: 1.2;
+    white-space: nowrap;
+    margin-top: 2px;
+}
+
+/* Кнопка покупки */
+.buy-btn {
+    width: calc(100% - 32px);
+    margin: 0 16px 12px;
+    padding: 12px 16px;
+    border: none;
+    background: #FFFFFF;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: #000000;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.buy-btn:active {
+    background: #E0E0E0;
+    transform: scale(0.98);
+}
+
+/* Улучшенные стили для деталей автомобиля */
+.car-detail-image {
+    height: 150px;
+    margin: 20px 0;
+    background: transparent;
+    border-radius: 0;
+    border: none;
+    overflow: visible;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.car-detail-img {
+    width: 100%;
+    height: auto;
+    max-height: 250px;
+    object-fit: contain;
+    border-radius: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); /* Легкая тень для разделения */
+}
+.car-detail-info {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.car-detail-info h2 {
+    margin-bottom: 8px;
+    font-weight: 700;
+    font-size: 28px;
+    color: #FFFFFF;
+}
+
+.car-status {
+    display: inline-block;
+    padding: 8px 20px;
+    background: #FFFFFF;
+    color: #000000;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Улучшенная сетка статистики */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.stat-item {
+    text-align: center;
+    padding: 20px 12px;
+    background: #1A1A1A;
+    border-radius: 12px;
+    border: 1px solid #333333;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 80px;
+}
+
+.stat-value {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: #FFFFFF;
+    line-height: 1.2;
+}
+
+.stat-label {
+    font-size: 11px;
+    color: #CCCCCC;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+/* Улучшенная секция описания */
+.description-section {
+    background: #1A1A1A;
+    border: 1px solid #333333;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.description-section h3 {
+    margin-bottom: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.description-section p {
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: #CCCCCC;
+    line-height: 1.5;
+}
+
+.car-specs {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.spec-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #333333;
+}
+
+.spec-item:last-child {
+    border-bottom: none;
+}
+
+.spec-label {
+    color: #CCCCCC;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.spec-value {
+    font-weight: 600;
+    color: #FFFFFF;
+    font-size: 14px;
+}
+
+/* Улучшенные кнопки действий */
+.action-btn {
+    width: 100%;
+    padding: 18px;
+    border: 1px solid #FFFFFF;
+    background: transparent;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: #FFFFFF;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.action-btn.buy {
+    background: #FFFFFF;
+    color: #000000;
+}
+
+.action-btn:active {
+    opacity: 0.8;
+    transform: scale(0.98);
+}
+
+/* Кошелек */
+.balance-card {
+    background: #1A1A1A;
+    border: 1px solid #333333;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.balance-amount-large {
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    color: #FFFFFF;
+}
+
+.wallet-actions {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.wallet-btn {
+    flex: 1;
+    padding: 16px;
+    border: 1px solid #FFFFFF;
+    background: transparent;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: #FFFFFF;
+}
+
+.wallet-btn.deposit {
+    background: #FFFFFF;
+    color: #000000;
+}
+
+.wallet-btn.withdraw {
+    background: transparent;
+    color: #FFFFFF;
+}
+
+.wallet-btn-icon {
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.wallet-btn:active {
+    opacity: 0.8;
+    transform: scale(0.98);
+}
+
+/* Профиль */
+.profile-section {
+    background: #1A1A1A;
+    border: 1px solid #333333;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.profile-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #333333;
+}
+
+.profile-item:last-child {
+    border-bottom: none;
+}
+
+.profile-label {
+    color: #CCCCCC;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.profile-value {
+    font-weight: 700;
+    font-size: 14px;
+    color: #FFFFFF;
+}
+
+.info-section {
+    background: #1A1A1A;
+    border: 1px solid #333333;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.info-section h3 {
+    margin-bottom: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.info-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid #333333;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+
+.info-item:last-child {
+    border-bottom: none;
+}
+
+.info-item:active {
+    background: #252525;
+    border-radius: 8px;
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+.info-arrow {
+    color: #CCCCCC;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+/* Навигация */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1A1A1A;
+    border-top: 1px solid #333333;
+    border-radius: 20px 20px 0 0;
+    display: flex;
+    padding: 12px 16px;
+    backdrop-filter: blur(10px);
+    max-width: 400px;
+    width: 100%;
+    margin: 0 auto;
+    z-index: 100;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.nav-item {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 8px 4px;
+    cursor: pointer;
+    opacity: 0.5;
+    transition: all 0.3s ease;
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+}
+
+.nav-item.active {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.nav-icon {
+    display: block;
+    font-size: 22px;
+    margin-bottom: 4px;
+}
+
+.nav-label {
+    font-size: 11px;
+    display: block;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.nav-item.active .nav-label {
+    color: #FFFFFF;
+}
+
+.nav-item:active {
+    transform: scale(0.95);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* Адаптивность для навигации */
+@media (max-width: 380px) {
+    .bottom-nav {
+        padding: 10px 12px;
+        border-radius: 18px 18px 0 0;
+    }
+
+    .nav-icon-img {
+        width: 22px;
+        height: 22px;
+    }
+
+    .nav-label {
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 320px) {
+    .bottom-nav {
+        padding: 8px 10px;
+        border-radius: 16px 16px 0 0;
+    }
+
+    .nav-icon-img {
+        width: 20px;
+        height: 20px;
+    }
+
+    .nav-label {
+        font-size: 9px;
+    }
+}
+
+/* Стили для контента табов */
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* Сетка статистики для информации */
+.stats-grid-small {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.stat-item-small {
+    background: #1A1A1A;
+    border: 1px solid #333333;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+}
+
+.stat-value-small {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    color: #FFFFFF;
+}
+
+.stat-label-small {
+    font-size: 12px;
+    color: #CCCCCC;
+    font-weight: 500;
+}
+
+/* Стили для "Моего флота" */
+.fleet-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.fleet-stat-card {
+    background: #1A1A1A;
+    border: 1px solid #333333;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+}
+
+.fleet-stat-value {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    color: #FFFFFF;
+}
+
+.fleet-stat-label {
+    font-size: 11px;
+    color: #CCCCCC;
+    font-weight: 500;
+}
+
+.my-cars-list h3 {
+    margin-bottom: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.car-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.my-car-item {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    background: #1A1A1A;
+    border: 1px solid #333333;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-bottom: 8px;
+}
+
+.car-icon {
+    width: 50px; /* Увеличиваем размер */
+    height: 50px; /* Увеличиваем размер */
+    margin-right: 12px;
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #2A2A2A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.car-icon-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.car-details {
+    flex: 1;
+}
+
+.car-name {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #FFFFFF;
+}
+
+.car-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.car-income {
+    font-size: 13px;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+
+.car-status {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 6px;
+    border-radius: 6px;
+}
+
+.car-status.active {
+    background: #FFFFFF;
+    color: #000000;
+}
+
+.car-status.maintenance {
+    background: #FFA500;
+    color: #000000;
+}
+
+.car-arrow {
+    font-size: 16px;
+    color: #CCCCCC;
+    margin-left: 8px;
+    font-weight: 600;
+}
+
+/* Адаптивность */
+@media (max-width: 380px) {
+    .car-image-section {
+        height: 150px;
+    }
+
+    .car-image {
+        max-height: 150px;
+    }
+
+    .car-image-fallback {
+        height: 150px;
+        font-size: 48px;
+    }
+
+    .car-detail-image {
+        height: 230px;
+    }
+
+    .car-detail-img {
+        max-height: 230px;
+    }
+
+    .car-icon {
+        width: 46px;
+        height: 46px;
+    }
+}
+
+@media (max-width: 360px) {
+    .car-image-section {
+        height: 140px;
+    }
+
+    .car-image {
+        max-height: 140px;
+    }
+
+    .car-image-fallback {
+        height: 140px;
+        font-size: 44px;
+    }
+
+    .car-detail-image {
+        height: 210px;
+    }
+
+    .car-detail-img {
+        max-height: 210px;
+    }
+
+    .car-icon {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+/* Для очень маленьких экранов */
+@media (max-width: 320px) {
+    .car-image-section {
+        height: 130px;
+    }
+
+    .car-image {
+        max-height: 130px;
+    }
+
+    .car-image-fallback {
+        height: 130px;
+        font-size: 40px;
+    }
+
+    .car-detail-image {
+        height: 190px;
+    }
+
+    .car-detail-img {
+        max-height: 190px;
+    }
+}
+/* Стили для навигации с изображениями */
+.nav-icon-img {
+    width: 24px;
+    height: 24px;
+    margin-bottom: 4px;
+    object-fit: contain;
+    filter: brightness(0.5);
+    transition: all 0.3s ease;
+}
+
+.nav-item.active .nav-icon-img {
+    filter: brightness(1);
+}
+
+/* Fallback для случаев, когда изображения не загружаются */
+.nav-item::before {
+    content: attr(data-fallback);
+    font-size: 22px;
+    display: none; /* Скрываем fallback по умолчанию */
+}
+
+.nav-item.fallback .nav-icon-img {
+    display: none;
+}
+
+.nav-item.fallback::before {
+    display: block;
+}
+
+/* Стили для модальных окон пополнения */
+.crypto-modal, .address-modal {
+    backdrop-filter: blur(10px);
+}
+
+.crypto-option:active, .wallet-btn:active, .close-address-modal:active {
+    transform: scale(0.98);
+}
+
+/* Анимации для модальных окон */
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.crypto-modal-content, .address-modal-content {
+    animation: modalFadeIn 0.3s ease-out;
+}
+
+/* Адаптивность для модальных окон */
+@media (max-width: 380px) {
+    .crypto-modal-content, .address-modal-content {
+        padding: 20px;
+        margin: 10px;
+    }
+
+    .crypto-option {
+        padding: 14px;
+    }
+}
+
+@media (max-width: 320px) {
+    .crypto-modal-content, .address-modal-content {
+        padding: 16px;
+    }
+
+    .address {
+        font-size: 12px;
+    }
+}
+
+/* Стили для модального окна с адресом */
+.address-container {
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.address-container:active {
+    transform: scale(0.98);
+}
+
+.copy-hint {
+    transition: all 0.3s ease;
+}
+
+/* Анимация успешного копирования */
+@keyframes copySuccess {
+    0% { background: #FFFFFF; }
+    50% { background: #FFFFFF; }
+    100% { background: #FFFFFF; }
+}
+
+.address-container.copied {
+    animation: copySuccess 2s ease;
+}
+
+/* Стили для модального окна вывода */
+.withdraw-modal {
+    backdrop-filter: blur(10px);
+}
+
+.withdraw-modal-content {
+    animation: modalFadeIn 0.3s ease-out;
+}
+
+/* Стили для инпутов */
+.address-input:focus, .amount-input:focus {
+    border-color: #FFFFFF !important;
+    background: #2A2A2A !important;
+}
+
+.address-input::placeholder, .amount-input::placeholder {
+    color: #666666;
+}
+
+/* Стили для неактивной кнопки */
+.submit-withdraw:disabled {
+    background: #666666 !important;
+    opacity: 0.6 !important;
+    cursor: not-allowed !important;
+}
+
+.submit-withdraw:disabled:hover {
+    background: #666666 !important;
+}
+
+/* Анимация ошибки */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.input-error {
+    animation: shake 0.5s ease-in-out;
+    border-color: #FF4444 !important;
+}
+
+/* Адаптивность для модального окна вывода */
+@media (max-width: 380px) {
+    .withdraw-modal-content {
+        padding: 20px;
+        margin: 10px;
+    }
+
+    .address-input, .amount-input {
+        padding: 12px !important;
+    }
+}
+
+@media (max-width: 320px) {
+    .withdraw-modal-content {
+        padding: 16px;
+    }
+
+    .balance-info div:last-child {
+        font-size: 20px !important;
+    }
+}
+
+/* Стили для модальных окон */
+.crypto-modal, .address-modal, .withdraw-modal {
+    backdrop-filter: blur(10px);
+}
+
+.crypto-modal-content, .address-modal-content, .withdraw-modal-content {
+    animation: modalFadeIn 0.3s ease-out;
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9) translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.crypto-option:active, .wallet-btn:active, .close-address-modal:active {
+    transform: scale(0.98);
+}
+
+.address-container:active {
+    transform: scale(0.98);
+}
+
+.copy-hint {
+    transition: all 0.3s ease;
+}
+
+/* Анимация успешного копирования */
+@keyframes copySuccess {
+    0% { background: #FFFFFF; }
+    50% { background: #FFFFFF; }
+    100% { background: #FFFFFF; }
+}
+
+.address-container.copied {
+    animation: copySuccess 2s ease;
+}
+
+/* Стили для инпутов */
+.address-input:focus, .amount-input:focus {
+    border-color: #FFFFFF !important;
+    background: #2A2A2A !important;
+}
+
+.address-input::placeholder, .amount-input::placeholder {
+    color: #666666;
+}
+
+/* Стили для неактивной кнопки */
+.submit-withdraw:disabled {
+    background: #666666 !important;
+    opacity: 0.6 !important;
+    cursor: not-allowed !important;
+}
+
+.submit-withdraw:disabled:hover {
+    background: #666666 !important;
+}
+
+/* Анимация ошибки */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.input-error {
+    animation: shake 0.5s ease-in-out;
+    border-color: #FF4444 !important;
+}
+
+/* Стиль для бейджа "Распродан" */
+.sold-out-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    padding: 4px 8px;
+    background: #FF4444;
+    color: white;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    z-index: 5;
+}
+
+/* Информация о доступных долях */
+.car-shares {
+    font-size: 10px;
+    color: #CCCCCC;
+    margin-top: 2px;
+    font-weight: 500;
+}
+
+/* Неактивная кнопка покупки */
+.buy-btn.disabled {
+    background: #666666 !important;
+    color: #999999 !important;
+    cursor: not-allowed !important;
+    opacity: 0.7 !important;
+    border: none !important;
+}
+
+.buy-btn.disabled:active {
+    transform: none !important;
+    background: #666666 !important;
+}
+
+/* Убедимся, что обычная кнопка имеет правильные стили */
+.buy-btn:not(.disabled) {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    cursor: pointer !important;
+    opacity: 1 !important;
+}
+
+.buy-btn:not(.disabled):active {
+    background: #E0E0E0 !important;
+    transform: scale(0.98) !important;
+}
+
+/* Стили для крипто-модальных окон */
+.crypto-option {
+    transition: all 0.3s ease;
+}
+
+.crypto-option:active {
+    background: #2A2A2A !important;
+    border-color: #666 !important;
+    transform: scale(0.98);
+}
+
+.address-container {
+    transition: all 0.3s ease;
+}
+
+.address-container:active {
+    background: #3A3A3A !important;
+    transform: scale(0.98);
+}
+
+/* Анимации */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.crypto-modal-content,
+.address-modal-content {
+    animation: fadeIn 0.3s ease;
+}
+
+/* Улучшенные стили для модальных окон */
+.crypto-modal {
+    pointer-events: auto !important;
+}
+
+.crypto-modal * {
+    pointer-events: auto !important;
+}
+
+/* Запрет скролла при открытом модальном окне */
+body.modal-open {
+    overflow: hidden;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+}
+
+/* Улучшенные стили для кнопок */
+.wallet-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+.wallet-btn:disabled:active {
+    transform: none !important;
+}
+
+/* Анимации для модальных окон */
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.modal-content {
+    animation: modalSlideIn 0.3s ease-out;
+}
+
+.modal-content {
+    animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Стили для кнопок в модальных окнах */
+.crypto-option {
+    transition: all 0.2s ease;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.crypto-option:active {
+    background: #2A2A2A !important;
+    border-color: #666 !important;
+    transform: scale(0.98);
+}
+
+/* Улучшаем отзывчивость кнопок */
+button {
+    transition: all 0.2s ease;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+/* Стили для кнопок в кошельке */
+.wallet-btn {
+    transition: all 0.2s ease;
+}
+
+.wallet-btn:active {
+    transform: scale(0.95);
+}
+
+.wallet-btn:disabled {
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+}
+
+/* Адаптивность для модальных окон */
+@media (max-width: 380px) {
+    .modal-content {
+        padding: 20px !important;
+        margin: 10px !important;
+    }
+}
+
+@media (max-height: 600px) {
+    .modal-content {
+        max-height: 90vh !important;
+    }
+}
+
+/* Улучшаем отображение адреса */
+.address-container {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.address {
+    word-break: break-all;
+    word-wrap: break-word;
+}
+
+/* Стили для инпутов в форме вывода */
+input[type="number"], input[type="text"] {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    border: 1px solid #444 !important;
+    transition: all 0.3s ease;
+}
+
+input[type="number"]:focus, input[type="text"]:focus {
+    outline: none;
+    border-color: #FFFFFF !important;
+    background: #333333 !important;
+}
+
+input[type="number"]::placeholder, input[type="text"]::placeholder {
+    color: #666;
+}
+
+/* Убедитесь что кнопки кошелька всегда кликабельны */
+.wallet-btn {
+    opacity: 1 !important;
+    cursor: pointer !important;
+}
+
+.wallet-btn:active {
+    transform: scale(0.98) !important;
+}
+
+/* Стили для отключенной кнопки отправки */
+#submitWithdraw[disabled] {
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+}
+
+#submitWithdraw:not([disabled]):hover {
+    opacity: 0.9 !important;
+}
+
+/* Убираем все блокировки с кнопок кошелька */
+.wallet-btn {
+    opacity: 1 !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+}
+
+.wallet-btn:disabled {
+    opacity: 1 !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+}
+
+.wallet-btn.withdraw {
+    opacity: 1 !important;
+    cursor: pointer !important;
+}
+
+/* Убираем блокировку при любых условиях */
+.wallet-btn[disabled] {
+    opacity: 1 !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+}
+
+.buy-btn.disabled {
+    background: #666666 !important;
+    color: #999999 !important;
+    cursor: not-allowed !important;
+    opacity: 0.6 !important;
+}
+
+.buy-btn.disabled:active {
+    transform: none !important;
+}
+
+.action-btn.disabled {
+    background: #666666 !important;
+    color: #999999 !important;
+    cursor: not-allowed !important;
+    opacity: 0.6 !important;
+    border-color: #666666 !important;
+}
+
+.action-btn.disabled:active {
+    transform: none !important;
+}
+
+.car-status.maintenance {
+    background: #666666 !important;
+    color: #CCCCCC !important;
+}
+
+/* Добавьте в styles.css */
+.buy-btn {
+    position: relative;
+    z-index: 100;
+    pointer-events: auto;
+}
+
+.buy-btn:active {
+    background: #E0E0E0 !important;
+    transform: scale(0.95) !important;
+}
+
+.car-card {
+    position: relative;
+}
+
+/* Предотвращаем клик по карточке когда кликаем по кнопке */
+.car-card * {
+    pointer-events: none;
+}
+
+.car-card .buy-btn {
+    pointer-events: auto;
+}
+
+/* Добавьте в styles.css */
+.buy-btn, .action-btn.buy {
+    position: relative;
+    z-index: 1000;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.buy-btn:active, .action-btn.buy:active {
+    transform: scale(0.95);
+    background: #E0E0E0 !important;
+}
+
+.buy-btn.disabled, .action-btn.disabled {
+    opacity: 0.5;
+    cursor: not-allowed !important;
+    transform: none !important;
+}
+
+/* Улучшаем отзывчивость карточек */
+.car-card {
+    cursor: pointer;
+    position: relative;
+}
+
+.car-card * {
+    pointer-events: none;
+}
+
+.car-card .buy-btn {
+    pointer-events: auto !important;
+}
+
+/* ДОБАВИТЬ В styles.css */
+.buy-btn, .action-btn.buy {
+    position: relative;
+    z-index: 10000;
+    cursor: pointer;
+    transition: all 0.1s ease;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+}
+
+.buy-btn:active, .action-btn.buy:active {
+    transform: scale(0.95);
+    background: #cccccc !important;
+}
+
+/* Убираем все сложные эффекты */
+.car-card {
+    cursor: pointer;
+}
+
+/* Гарантируем что кнопки всегда кликабельны */
+.buy-btn:not(.disabled) {
+    pointer-events: auto !important;
+}
+
+.buy-btn.disabled {
+    pointer-events: none !important;
+    opacity: 0.5;
+}
+
+/* ДОБАВИТЬ В styles.css */
+/* ИЗОЛИРОВАННЫЕ СТИЛИ ДЛЯ КНОПОК */
+.buy-btn, .action-btn.buy {
+    position: relative;
+    z-index: 10000;
+    cursor: pointer;
+    pointer-events: auto !important;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    isolation: isolate;
+}
+
+/* Гарантируем что карточка не перехватывает клики */
+.car-image-section, .car-info-section {
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+/* Кнопка должна быть ВЫШЕ всего */
+.car-card {
+    position: relative;
+}
+
+.buy-btn {
+    position: relative;
+    z-index: 10001;
+}
+
+/* Эффекты при нажатии */
+.buy-btn:active, .action-btn.buy:active {
+    transform: scale(0.95);
+    background: #cccccc !important;
+    transition: transform 0.1s;
+}
+
+/* Заблокированные кнопки */
+.buy-btn.disabled, .action-btn.disabled {
+    pointer-events: none !important;
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Добавьте в styles.css */
+.buy-btn {
+    position: relative;
+    z-index: 10000 !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+}
+
+.buy-btn:not(.disabled):active {
+    transform: scale(0.95) !important;
+    background: #cccccc !important;
+}
+
+.buy-btn.disabled {
+    pointer-events: none !important;
+    opacity: 0.5;
+    cursor: not-allowed !important;
+}
+
+/* Предотвращаем всплытие событий от карточки */
+.car-card * {
+    pointer-events: none;
+}
+
+.car-card .buy-btn {
+    pointer-events: auto !important;
+}
+
+.car-image-section,
+.car-info-section {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+/* Убираем анимации страниц */
+.page {
+    opacity: 1;
+    transform: none;
+    transition: none;
+}
+
+.page.active {
+    opacity: 1;
+    transform: none;
+}
+
+/* styles.css - упрощенные стили экрана загрузки */
+/* УПРОЩЕННЫЙ ЭКРАН ЗАГРУЗКИ */
+#loadingScreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #000000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+}
+
+.loading-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 20px;
+}
+
+.loading-logo {
+    font-weight: 800;
+    font-size: 36px;
+    color: #FFFFFF;
+    margin-bottom: 30px; /* Уменьшили расстояние */
+    letter-spacing: 1px;
+}
+
+/* Секция прогресса */
+.loading-progress-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px; /* Уменьшили расстояние */
+    width: 100%;
+    max-width: 280px;
+    position: relative;
+}
+
+.loading-line {
+    width: 100%;
+    height: 6px;
+    background: #333333;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.loading-line-progress {
+    height: 100%;
+    background: #FFFFFF;
+    width: 0%;
+    transition: width 0.3s ease;
+    border-radius: 3px;
+}
+
+.loading-percentage {
+    font-weight: 700;
+    font-size: 16px;
+    color: #FFFFFF;
+    align-self: flex-end; /* Проценты справа */
+    margin-top: 4px; /* Отступ сверху от линии */
+}
+
+/* Адаптивность */
+@media (max-width: 380px) {
+    .loading-logo {
+        font-size: 32px;
+        margin-bottom: 25px; /* Уменьшили для мобильных */
+    }
+
+    .loading-progress-section {
+        max-width: 260px;
+        gap: 6px;
+    }
+}
+
+@media (max-width: 320px) {
+    .loading-logo {
+        font-size: 28px;
+        margin-bottom: 20px; /* Еще меньше для маленьких экранов */
+    }
+
+    .loading-progress-section {
+        max-width: 240px;
+    }
+}
+
+/* Убедимся, что основной контент скрыт */
+#app {
+    display: none;
+}
+
+.warning-text {
+    color: #FFA500 !important;
+    font-weight: 700;
+}
+
+.active-text {
+    color: #00FF00 !important;
+    font-weight: 600;
+}
+
+.maintenance-text {
+    color: #FF4444 !important;
+    font-weight: 600;
+}
+
+.car-specs .spec-value {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+/* Добавьте в ваш CSS файл */
+.load-more-btn {
+    width: 100%;
+    background: transparent;
+    border: 1px solid #333;
+    border-radius: 12px;
+    margin-top: 12px;
+    transition: all 0.2s;
+}
+
+.load-more-btn:hover {
+    background: #2A2A2A;
+    border-color: #666;
+}
+
+.load-more-btn:active {
+    transform: scale(0.98);
+}
+
+/* Скелетон для загрузки транзакций */
+.activity-item-skeleton {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #333;
+}
+
+.skeleton-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: #333;
+    margin-right: 12px;
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+.skeleton-details {
+    flex: 1;
+}
+
+.skeleton-title {
+    width: 70%;
+    height: 16px;
+    background: #333;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+.skeleton-date {
+    width: 40%;
+    height: 12px;
+    background: #333;
+    border-radius: 4px;
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+.skeleton-amount {
+    width: 60px;
+    height: 16px;
+    background: #333;
+    border-radius: 4px;
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 0.6; }
+    50% { opacity: 0.8; }
+    100% { opacity: 0.6; }
+}
+
+/* Стили для кнопки в деталях автомобиля */
+.action-btn.buy {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    border: none !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    margin: 0 16px 12px !important;
+    width: calc(100% - 32px) !important;
+    padding: 12px 16px !important;
+    border-radius: 12px !important;
+}
+
+.action-btn.buy:active {
+    background: #E0E0E0 !important;
+    transform: scale(0.98) !important;
+}
+
+.action-btn.disabled {
+    background: #666666 !important;
+    color: #999999 !important;
+    cursor: not-allowed !important;
+    opacity: 0.6 !important;
+    border: none !important;
+}
+
+.action-btn.disabled:active {
+    transform: none !important;
+    background: #666666 !important;
+}
+
+/* Стили для кнопки покупки в деталях автомобиля - идентично каталогу */
+#car-details .buy-btn {
+    width: calc(100% - 32px) !important;
+    margin: 0 16px 12px !important;
+    padding: 12px 16px !important;
+    border: none !important;
+    background: #FFFFFF !important;
+    border-radius: 12px !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    color: #000000 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    position: relative !important;
+    z-index: 10000 !important;
+}
+
+#car-details .buy-btn:active {
+    background: #E0E0E0 !important;
+    transform: scale(0.98) !important;
+}
+
+#car-details .buy-btn.disabled {
+    background: #666666 !important;
+    color: #999999 !important;
+    cursor: not-allowed !important;
+    opacity: 0.6 !important;
+}
+
+#car-details .buy-btn.disabled:active {
+    transform: none !important;
+    background: #666666 !important;
+}
+
+/* Стили для кнопки в деталях автомобиля - идентично каталогу */
+#car-details .action-btn.buy {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    border: none !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    margin: 0 16px 12px !important;
+    width: calc(100% - 32px) !important;
+    padding: 12px 16px !important;
+    border-radius: 12px !important;
+}
+
+#car-details .action-btn.buy:active {
+    background: #E0E0E0 !important;
+    transform: scale(0.98) !important;
+}
+
+#car-details .action-btn.disabled {
+    background: #666666 !important;
+    color: #999999 !important;
+    cursor: not-allowed !important;
+    border: none !important;
+    margin: 0 16px 12px !important;
+    width: calc(100% - 32px) !important;
+    padding: 12px 16px !important;
+    border-radius: 12px !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+}
+
+#car-details .action-btn.disabled:active {
+    transform: none !important;
+    background: #666666 !important;
+}
+
+/* Отключение зума и выделения текста */
+* {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -khtml-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Для элементов, где нужно разрешить выделение текста */
+input, textarea {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+}
+
+/* Предотвращение масштабирования жестами */
+body {
+    touch-action: pan-x pan-y;
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
+}
+
+/* Отключение двойного тапа для зума */
+html {
+    touch-action: manipulation;
+}
+
+/* Добавьте в styles.css */
+.page {
+    display: none;
+    padding: 16px;
+    padding-bottom: 80px;
+    min-height: 100vh;
+    background: #000000;
+    position: fixed; /* Изменяем на fixed чтобы избежать мерцания */
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    z-index: 10;
+    opacity: 0;
+    transform: translateX(10px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+}
+
+.page.active {
+    display: block;
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+}
+
+/* Убираем анимации для навигации чтобы не было задержек */
+.bottom-nav {
+    transition: none;
+}
+
+.nav-item {
+    transition: none;
+}
+
+/* Добавьте это в конец styles.css */
+/* Предотвращение мерцания при переходах */
+#app {
+    position: relative;
+    overflow: hidden;
+}
+
+.page {
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+    perspective: 1000;
+    transform-style: preserve-3d;
+}
+
+/* Отключаем анимации для пользователей которые предпочитают уменьшенное движение */
+@media (prefers-reduced-motion: reduce) {
+    .page {
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
+/* Добавьте в styles.css */
+/* Анимации для свайпа */
+.page {
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.page.swipe-back-active {
+    transform: translateX(30px);
+    opacity: 0.8;
+}
+
+.swipe-back-indicator {
+    position: fixed;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 3px;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.swipe-back-indicator.visible {
+    opacity: 1;
+}
+
+/* Индикатор свайпа для страниц где доступен возврат */
+.page[data-can-swipe-back="true"]::before {
+    content: '';
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 20px;
+    z-index: 999;
+    pointer-events: none;
+}
+
+/* Адаптивность для индикатора */
+@media (max-width: 380px) {
+    .swipe-back-indicator {
+        left: 8px;
+        height: 35px;
+    }
+}
+
+@media (max-width: 320px) {
+    .swipe-back-indicator {
+        left: 6px;
+        height: 30px;
+    }
+}
+
+.car-description {
+    font-size: 12px;
+    color: #999;
+    line-height: 1.4;
+    margin-top: 8px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-height: 2.8em;
+}
+
+/* Стили для реферальной системы */
+
+/* Страница рефералов */
+#referrals .content {
+    padding: 16px;
+    padding-bottom: 80px;
+}
+
+/* Карточка статистики */
+.referral-stats-card {
+    background: #1A1A1A;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.referral-stats-card h3 {
+    margin: 0 0 16px 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.referral-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.referral-stat-item {
+    background: #2A2A2A;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+}
+
+.referral-stat-value {
+    font-size: 24px;
+    font-weight: 800;
+    color: #FFFFFF;
+    margin-bottom: 4px;
+}
+
+.referral-stat-label {
+    font-size: 12px;
+    color: #999999;
+}
+
+/* Карточка ссылки */
+.referral-link-card {
+    background: #1A1A1A;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.referral-link-card h3 {
+    margin: 0 0 16px 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.referral-link-container {
+    display: flex;
+    background: #2A2A2A;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.referral-link-text {
+    flex: 1;
+    padding: 14px 16px;
+    font-size: 14px;
+    color: #CCCCCC;
+    word-break: break-all;
+    font-family: monospace;
+}
+
+.copy-btn {
+    background: #444444;
+    border: none;
+    color: #FFFFFF;
+    padding: 0 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.copy-btn:hover {
+    background: #555555;
+}
+
+.share-btn {
+    width: 100%;
+    padding: 16px;
+    background: #FFFFFF;
+    border: none;
+    border-radius: 12px;
+    color: #000000;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.share-btn:hover {
+    background: #F0F0F0;
+}
+
+/* Таблица процентов */
+.referral-percentage-table {
+    background: #1A1A1A;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.referral-percentage-table h3 {
+    margin: 0 0 16px 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.percentage-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.percentage-table th,
+.percentage-table td {
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid #333333;
+}
+
+.percentage-table th {
+    background: #2A2A2A;
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.percentage-table td {
+    color: #CCCCCC;
+}
+
+.percentage-table tr:last-child td {
+    border-bottom: none;
+}
+
+/* Информация о системе */
+.referral-info {
+    background: #1A1A1A;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.referral-info h3 {
+    margin: 0 0 20px 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.referral-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.referral-step {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.step-number {
+    width: 32px;
+    height: 32px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #000000;
+    flex-shrink: 0;
+}
+
+.step-content {
+    flex: 1;
+}
+
+.step-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #FFFFFF;
+    margin-bottom: 4px;
+}
+
+.step-description {
+    font-size: 14px;
+    color: #999999;
+    line-height: 1.4;
+}
+
+.referral-note {
+    background: #332200;
+    border: 1px solid #FFA500;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 14px;
+    color: #FFA500;
+}
+
+/* Список рефералов */
+.referral-list-section {
+    background: #1A1A1A;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.referral-list-section h3 {
+    margin: 0 0 16px 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.referral-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.referral-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: #2A2A2A;
+    border-radius: 12px;
+}
+
+.referral-avatar {
+    width: 40px;
+    height: 40px;
+    background: #444444;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #FFFFFF;
+    flex-shrink: 0;
+}
+
+.referral-details {
+    flex: 1;
+}
+
+.referral-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #FFFFFF;
+    margin-bottom: 4px;
+}
+
+.referral-date {
+    font-size: 12px;
+    color: #999999;
+}
+
+.referral-status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.referral-status.active {
+    background: rgba(0, 255, 0, 0.1);
+    color: #00FF00;
+    border: 1px solid #00FF00;
+}
+
+.referral-status.inactive {
+    background: rgba(153, 153, 153, 0.1);
+    color: #999999;
+    border: 1px solid #666666;
+}
+
+/* Добавьте в styles.css */
+.info-item {
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.info-item:hover {
+    background-color: #2A2A2A;
+}
+
+.info-arrow {
+    transition: transform 0.3s;
+    display: inline-block;
+}
+
+.info-content {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Стили для характеристик автомобиля в каталоге */
+.car-specs-small {
+    margin-top: 12px;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.car-spec-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+
+.car-spec-item:last-child {
+    margin-bottom: 0;
+}
+
+.car-spec-item .spec-label {
+    color: #999;
+    font-weight: 500;
+}
+
+.car-spec-item .spec-value {
+    color: #00FF00;
+    font-weight: 600;
+}
