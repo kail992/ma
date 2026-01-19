@@ -2666,3 +2666,48 @@ html {
     color: #00FF00;
     font-weight: 600;
 }
+
+.car-extra-info {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 4px;
+}
+
+.car-days-left {
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.car-days-left.normal {
+    background: rgba(0, 255, 0, 0.1);
+    color: #00FF00;
+    border: 1px solid rgba(0, 255, 0, 0.3);
+}
+
+.car-days-left.warning {
+    background: rgba(255, 165, 0, 0.1);
+    color: #FFA500;
+    border: 1px solid rgba(255, 165, 0, 0.3);
+}
+
+.car-days-left.expired {
+    background: rgba(255, 0, 0, 0.1);
+    color: #FF0000;
+    border: 1px solid rgba(255, 0, 0, 0.3);
+}
+
+.warning-text {
+    color: #FFA500 !important;
+    font-weight: 600;
+}
+
+.active-text {
+    color: #00FF00 !important;
+}
+
+.maintenance-text {
+    color: #FF0000 !important;
+}

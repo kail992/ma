@@ -2287,19 +2287,31 @@ class Database:
             conn.close()
 
     def get_user_cars(self, user_id):
+        """Получение автомобилей пользователя С investment_days"""
         conn = self.get_connection()
         cursor = conn.cursor()
-
+        
         cursor.execute('''
-                       SELECT uc.*, c.name, c.image, c.yield_rate
-                       FROM user_cars uc
-                                JOIN cars c ON uc.car_id = c.id
-                       WHERE uc.user_id = ?
-                       ''', (user_id,))
-
-        user_cars = []
-        for car in cursor.fetchall():
-            user_cars.append({
+            SELECT 
+                uc.*,
+                c.name,
+                c.image,
+                c.yield_rate,
+                c.investment_days,  -- ДОБАВЛЕНО ЭТО ПОЛЕ! (используйте -- вместо #)
+                c.category
+            FROM user_cars uc
+            JOIN cars c ON uc.car_id = c.id
+            WHERE uc.user_id = ?
+            ORDER BY uc.purchase_date DESC
+        ''', (user_id,))
+        
+        cars = cursor.fetchall()
+        conn.close()
+        
+        # Преобразуем в словари с правильными ключами
+        result = []
+        for car in cars:
+            car_dict = {
                 'id': car[0],
                 'user_id': car[1],
                 'car_id': car[2],
@@ -2307,15 +2319,21 @@ class Database:
                 'purchase_price': car[4],
                 'purchase_date': car[5],
                 'total_earnings': car[6],
-                'is_active': car[7],
-                'last_income_date': car[8],  # ← новое поле
-                'name': car[9],  # ← название из таблицы cars
-                'image': car[10],  # ← изображение из таблицы cars
-                'yield': car[11]  # ← доходность из таблицы cars
-            })
-
-        conn.close()
-        return user_cars
+                'is_active': bool(car[7]),
+                'last_income_date': car[8],
+                'name': car[9],
+                'image': car[10],
+                'yield_rate': car[11],
+                'investment_days': car[12],  # Это поле теперь есть!
+                'category': car[13]
+            }
+            
+            # ОТЛАДКА: Выводим в логи сервера
+            print(f"🚗 User car loaded: {car_dict['name']}, investment_days={car_dict['investment_days']}")
+            
+            result.append(car_dict)
+        
+        return result
 
     def get_recent_activities(self, user_id, limit=10):
         conn = self.get_connection()
@@ -2433,10 +2451,10 @@ class Database:
                     'yield_rate': 3.0,  # 3% в день
                     'year': 2023,
                     'mileage': '38 000 км',
-                    'description': 'Компактный и экономичный автомобиль. 3% в день, 20 дней.',
+                    'description': 'Компактный и экономичный автомобиль. 3% в день.',
                     'total_shares': 50,
                     'available_shares': 50,
-                    'investment_days': 20  # Новое поле
+                    'investment_days': 20  # 20 дней срок
                 },
                 {
                     'name': 'Mazda 3 Hatchback',
@@ -2446,10 +2464,10 @@ class Database:
                     'yield_rate': 4.0,  # 4% в день
                     'year': 2023,
                     'mileage': '35 000 км',
-                    'description': 'Стильный хэтчбек. 4% в день, 25 дней.',
+                    'description': 'Стильный хэтчбек. 4% в день.',
                     'total_shares': 90,
                     'available_shares': 90,
-                    'investment_days': 25
+                    'investment_days': 25  # 25 дней срок
                 },
                 {
                     'name': 'Audi A6 Business',
@@ -2459,10 +2477,10 @@ class Database:
                     'yield_rate': 4.5,  # 4.5% в день
                     'year': 2023,
                     'mileage': '32 000 км',
-                    'description': 'Комфортабельный седан бизнес-класса. 4.5% в день, 25 дней.',
+                    'description': 'Комфортабельный седан бизнес-класса. 4.5% в день.',
                     'total_shares': 30,
                     'available_shares': 30,
-                    'investment_days': 25
+                    'investment_days': 25  # 25 дней срок
                 },
                 {
                     'name': 'Toyota Corolla Standard',
@@ -2472,10 +2490,10 @@ class Database:
                     'yield_rate': 5.0,  # 5% в день
                     'year': 2023,
                     'mileage': '40 000 км',
-                    'description': 'Надежный автомобиль. 5% в день, 30 дней.',
+                    'description': 'Надежный автомобиль. 5% в день.',
                     'total_shares': 120,
                     'available_shares': 120,
-                    'investment_days': 30
+                    'investment_days': 30  # 30 дней срок
                 },
                 {
                     'name': 'BMW 3 Series Premium',
@@ -2485,10 +2503,10 @@ class Database:
                     'yield_rate': 5.5,  # 5.5% в день
                     'year': 2024,
                     'mileage': '15 000 км',
-                    'description': 'Премиальный седан. 5.5% в день, 40 дней.',
+                    'description': 'Премиальный седан. 5.5% в день.',
                     'total_shares': 25,
                     'available_shares': 25,
-                    'investment_days': 40
+                    'investment_days': 40  # 40 дней срок
                 },
                 {
                     'name': 'Toyota Camry Executive',
@@ -2498,10 +2516,10 @@ class Database:
                     'yield_rate': 6.0,  # 6% в день
                     'year': 2023,
                     'mileage': '25 000 км',
-                    'description': 'Популярный седан премиум-класса. 6% в день, 40 дней.',
+                    'description': 'Популярный седан премиум-класса. 6% в день.',
                     'total_shares': 40,
                     'available_shares': 40,
-                    'investment_days': 40
+                    'investment_days': 40  # 40 дней срок
                 },
                 {
                     'name': 'Mercedes-Benz S-Class',
@@ -2511,10 +2529,10 @@ class Database:
                     'yield_rate': 6.5,  # 6.5% в день
                     'year': 2024,
                     'mileage': '10 000 км',
-                    'description': 'Флагманский седан. 6.5% в день, 50 дней.',
+                    'description': 'Флагманский седан. 6.5% в день.',
                     'total_shares': 15,
                     'available_shares': 15,
-                    'investment_days': 50
+                    'investment_days': 50  # 50 дней срок
                 },
                 {
                     'name': 'Porsche 911 Turbo S',
@@ -2524,30 +2542,99 @@ class Database:
                     'yield_rate': 7.0,  # 7% в день
                     'year': 2024,
                     'mileage': '8 000 км',
-                    'description': 'Легендарный спортивный автомобиль. 7% в день, 50 дней.',
+                    'description': 'Легендарный спортивный автомобиль. 7% в день.',
                     'total_shares': 15,
                     'available_shares': 15,
-                    'investment_days': 50
+                    'investment_days': 50  # 50 дней срок
                 }
             ]
 
             for car in real_cars:
                 cursor.execute('''
-                            INSERT INTO cars (name, image, category, price, yield_rate, year, mileage, description, 
-                                                total_shares, available_shares, investment_days)
-                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                            ''', (
-                                car['name'], car['image'], car['category'], car['price'],
-                                car['yield_rate'], car['year'], car['mileage'], car['description'],
-                                car['total_shares'], car['available_shares'], car['investment_days']
-                            ))
+                    INSERT INTO cars (name, image, category, price, yield_rate, year, mileage, description, 
+                                    total_shares, available_shares, investment_days)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ''', (
+                    car['name'], car['image'], car['category'], car['price'],
+                    car['yield_rate'], car['year'], car['mileage'], car['description'],
+                    car['total_shares'], car['available_shares'], car['investment_days']
+                ))
 
             conn.commit()
-            print("✅ Автомобили с новой доходностью добавлены")
+            print(f"✅ {len(real_cars)} автомобилей добавлены с разными сроками инвестиций")
 
         conn.close()
 
     # Добавим эти методы в класс Database
+
+
+    def check_expired_cars(self):
+        """Проверяет автомобили, у которых истек срок, и возвращает деньги"""
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        
+        try:
+            # Находим авто, купленные больше N дней назад
+            cursor.execute('''
+                SELECT uc.id, uc.user_id, uc.car_id, uc.purchase_price, c.name, 
+                    uc.purchase_date, c.investment_days
+                FROM user_cars uc
+                JOIN cars c ON uc.car_id = c.id
+                WHERE uc.is_active = 1 
+                AND DATE(uc.purchase_date, '+' || c.investment_days || ' days') <= DATE('now')
+            ''')
+            
+            expired_cars = cursor.fetchall()
+            
+            for car in expired_cars:
+                user_car_id, user_id, car_id, purchase_price, car_name, purchase_date, investment_days = car
+                
+                # 1. Возвращаем деньги на баланс
+                cursor.execute('''
+                    UPDATE users 
+                    SET balance = balance + ? 
+                    WHERE id = ?
+                ''', (purchase_price, user_id))
+                
+                # 2. Создаем запись о возврате
+                cursor.execute('''
+                    INSERT INTO transactions 
+                    (user_id, type, amount, description, car_id)
+                    VALUES (?, ?, ?, ?, ?)
+                ''', (
+                    user_id, 
+                    'car_return', 
+                    purchase_price, 
+                    f'Возврат средств за автомобиль {car_name} (срок {investment_days} дней истек)',
+                    car_id
+                ))
+                
+                # 3. Помечаем авто как неактивное
+                cursor.execute('''
+                    UPDATE user_cars 
+                    SET is_active = 0, 
+                        total_earnings = total_earnings + ?
+                    WHERE id = ?
+                ''', (purchase_price, user_car_id))
+                
+                # 4. Освобождаем долю в основном каталоге
+                cursor.execute('''
+                    UPDATE cars 
+                    SET available_shares = available_shares + 1 
+                    WHERE id = ?
+                ''', (car_id,))
+                
+                print(f"✅ Авто {car_name} возвращено пользователю {user_id}. Возвращено ${purchase_price}")
+            
+            conn.commit()
+            return len(expired_cars)
+            
+        except Exception as e:
+            conn.rollback()
+            print(f"❌ Ошибка при проверке истекших авто: {e}")
+            return 0
+        finally:
+            conn.close()
 
     def create_payment_request(self, user_id, currency, amount, address):
         """Создание запроса на пополнение"""

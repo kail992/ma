@@ -10,6 +10,7 @@ import logging
 from logging.handlers import RotatingFileHandler
 import os
 import sqlite3
+from flask import Flask, request, jsonify, send_from_directory, send_file, abort
 
 # Создаем папку для логов
 log_dir = '/var/log/carshare'
@@ -27,6 +28,20 @@ logging.basicConfig(
 # Создаем приложение Flask
 app = Flask(__name__)
 CORS(app, origins=['https://carsharedeli.ru', 'http://localhost:3000'], supports_credentials=True)
+
+# ОТКЛЮЧАЕМ КЭШИРОВАНИЕ СТАТИКИ
+app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
+app.config['TEMPLATES_AUTO_RELOAD'] = True
+
+# Отключаем кэш для статических файлов
+@app.after_request
+def add_header(response):
+    # Для всех статических файлов (.js, .css, .html)
+    if request.path.endswith(('.js', '.css', '.html')):
+        response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, post-check=0, pre-check=0, max-age=0'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+    return response
 
 # Включаем CORS только для продакшена
 CORS(app, resources={
@@ -100,12 +115,22 @@ def serve_frontend():
 
 @app.route('/<path:path>')
 def serve_static(path):
-    return send_from_directory(FRONTEND_PATH, path)
+    # Просто отдаем файл БЕЗ abort
+    response = send_from_directory(FRONTEND_PATH, path)
+    
+    # ВАЖНО: Отключаем кэш для JS файлов
+    if 'script.js' in path:
+        response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+        print(f"🚨 Отдаем script.js БЕЗ кэша")
+    
+    return response
 
-# Обслуживание изображений
-@app.route('/images/<path:filename>')
-def serve_images(filename):
-    return send_from_directory(os.path.join(FRONTEND_PATH, 'images'), filename)
+# УДАЛИ эту функцию - изображения тоже через Nginx
+# @app.route('/images/<path:filename>')
+# def serve_images(filename):
+#     return send_from_directory(os.path.join(FRONTEND_PATH, 'images'), filename)
 
 # API Routes (остаются без изменений)
 @app.route('/api/cars')
@@ -1539,6 +1564,22 @@ def get_user_payments():
     payments = db.get_active_payments(user['id'])
     return jsonify({'payments': payments})
 
+@app.route('/api/cars/check-expired', methods=['POST'])
+def check_expired():
+    """Ручная проверка истекших авто (для отладки)"""
+    try:
+        from database import Database
+        db = Database()
+        expired_count = db.check_expired_cars()
+        
+        return jsonify({
+            'success': True,
+            'expired_count': expired_count,
+            'message': f'Проверено истекших авто: {expired_count}'
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 @app.route('/api/user/cars', methods=['GET'])
 def get_user_cars():
     telegram_id = request.args.get('telegram_id')
@@ -1716,6 +1757,20 @@ def health_check():
         'frontend_path': FRONTEND_PATH
     })
 
+def check_expired_cars_job():
+    """Фоновая задача для проверки истекших автомобилей"""
+    from database import Database  # <-- ПРОБЛЕМА: циклический импорт!
+    db = Database()
+    
+    try:
+        expired_count = db.check_expired_cars()
+        if expired_count > 0:
+            print(f"🔄 Проверено истекших авто: {expired_count}")
+    except Exception as e:
+        print(f"⚠️ Ошибка в фоновой задаче: {e}")
+
+# УДАЛИТЕ ЭТУ СТРОКУ:
+check_expired_cars_job()  # <-- ЗАПУСК ПРИ ИМПОРТЕ - ОШИБКА!
 
 # Запуск приложения
 if __name__ == '__main__':
