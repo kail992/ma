@@ -107,34 +107,6 @@ function handleSwipeBack() {
     }
 }
 
-function getCarInvestmentDays(car) {
-    // Если уже есть в данных
-    if (car.investment_days && car.investment_days > 0) {
-        return car.investment_days;
-    }
-    
-    // Ищем в каталоге по car_id
-    if (car.car_id && state.catalogCars) {
-        const catalogCar = state.catalogCars.find(c => c.id === car.car_id);
-        if (catalogCar && catalogCar.investment_days) {
-            return catalogCar.investment_days;
-        }
-    }
-    
-    // Определяем по имени (fallback)
-    const name = car.name || '';
-    if (name.includes('Kia')) return 20;
-    else if (name.includes('Mazda')) return 25;
-    else if (name.includes('Audi')) return 25;
-    else if (name.includes('Toyota Corolla')) return 30;
-    else if (name.includes('BMW')) return 40;
-    else if (name.includes('Toyota Camry')) return 40;
-    else if (name.includes('Mercedes')) return 50;
-    else if (name.includes('Porsche')) return 50;
-    
-    return 30; // дефолтное значение
-}
-
 // Инициализация приложения
 async function initializeApp() {
     try {
@@ -1154,23 +1126,17 @@ async function loadUserCars() {
     try {
         if (!state.userData) return;
 
-        console.log('🚗 Loading user cars...');
+        console.log('Loading user cars...');
         const userCars = await apiGetUserCars(state.userData.telegram_id);
 
         if (userCars && Array.isArray(userCars)) {
-            console.log('📊 Raw API response:', userCars);
-            
+            console.log('Raw user cars data:', userCars); // ← ДЛЯ ОТЛАДКИ
             state.myCars = userCars;
             state.userCars = userCars.length;
-            
-            // ВАЖНО: Обновляем интерфейс
-            updateMyCarsList();
-            
-            // ДЕБАГ
-            console.log('✅ Авто загружены. Первый авто:', state.myCars[0]);
+            console.log('User cars loaded:', userCars.length);
         }
     } catch (error) {
-        console.error('❌ Error loading user cars:', error);
+        console.error('Error loading user cars:', error);
     }
 }
 
@@ -1690,58 +1656,6 @@ async function apiPurchaseCar(userId, carId) {
     }
 }
 
-function calculateDaysLeft(purchaseDate, investmentDays) {
-    console.log(`📅 calculateDaysLeft:`, { 
-        purchaseDate, 
-        investmentDays,
-        тип: typeof investmentDays 
-    });
-    
-    // Если investmentDays undefined, null или 0
-    if (!investmentDays || investmentDays === 0) {
-        console.warn(`⚠️ investmentDays=${investmentDays}, использую 30`);
-        investmentDays = 30;
-    }
-    
-    // Преобразуем в число на всякий случай
-    investmentDays = Number(investmentDays);
-    
-    if (!purchaseDate) {
-        console.warn('⚠️ Нет purchaseDate');
-        return `${investmentDays} дней`;
-    }
-    
-    try {
-        const purchase = new Date(purchaseDate);
-        const now = new Date();
-        
-        if (isNaN(purchase.getTime())) {
-            console.warn(`⚠️ Неверная дата: ${purchaseDate}`);
-            return `${investmentDays} дней`;
-        }
-        
-        // Разница в днях
-        const diffMs = now - purchase;
-        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-        const daysLeft = investmentDays - diffDays;
-        
-        console.log(`   📊 Расчет: diffDays=${diffDays}, daysLeft=${daysLeft}`);
-        
-        if (daysLeft <= 0) {
-            return 'Срок истек';
-        } else if (daysLeft === 1) {
-            return '1 день остался';
-        } else if (daysLeft < 5) {
-            return `${daysLeft} дня осталось`;
-        } else {
-            return `${daysLeft} дней осталось`;
-        }
-    } catch (error) {
-        console.error('❌ Ошибка в calculateDaysLeft:', error);
-        return `${investmentDays} дней`;
-    }
-}
-
 // Добавьте эту функцию для полного сброса состояния карточки
 function resetCarDetails() {
     const carDetailsPage = document.getElementById('car-details');
@@ -1996,14 +1910,7 @@ function showCarDetails(carId, source = 'catalog') {
         // Поиск автомобиля в моем флоте
         const myCar = state.myCars.find(c => c.car_id === carId || c.id === carId);
         if (myCar && source === 'fleet') {
-            console.log('🔍 DEBUG перед showMyCarDetails:');
-            console.log('   myCar.investment_days:', myCar.investment_days);
-            console.log('   Тип:', typeof myCar.investment_days);
-            console.log('   Значение как число:', Number(myCar.investment_days));
-            console.log('   Boolean:', Boolean(myCar.investment_days));
-            console.log('   Проверка if (myCar.investment_days):', myCar.investment_days ? 'true' : 'false');
-            console.log('   Проверка if (myCar.investment_days > 0):', myCar.investment_days > 0 ? 'true' : 'false');
-            
+            console.log('✅ Found in my fleet:', myCar.name);
             showMyCarDetails(myCar);
             return;
         }
@@ -2027,63 +1934,37 @@ function showCarDetails(carId, source = 'catalog') {
     }, 16);
 }
 
-function getCarInvestmentDaysByDisplayName(carName) {
-    if (!carName) return 30;
-    
-    const name = carName.toLowerCase();
-    
-    // 🔥 ЖЕСТКИЙ ХАРДКОД ДЛЯ ВСЕХ АВТОМОБИЛЕЙ
-    if (name.includes('kia')) return 20;                // Kia Rio Comfort
-    else if (name.includes('mazda')) return 25;         // Mazda 3 Hatchback
-    else if (name.includes('audi')) return 25;          // Audi A6 Business
-    else if (name.includes('toyota corolla') || name.includes('corolla')) return 30;  // Toyota Corolla Standard
-    else if (name.includes('bmw')) return 40;           // BMW 3 Series Premium
-    else if (name.includes('toyota camry') || name.includes('camry')) return 40;      // Toyota Camry Executive
-    else if (name.includes('mercedes')) return 50;      // Mercedes-Benz S-Class
-    else if (name.includes('porsche')) return 50;       // Porsche 911 Turbo S
-    
-    return 30; // fallback
-}
-
 function showMyCarDetails(car) {
     console.log('Showing my car details:', car);
 
     const carDetailsPage = document.getElementById('car-details');
-    if (!carDetailsPage) return;
+    if (!carDetailsPage) {
+        console.error('Car details page not found');
+        return;
+    }
 
+    // НЕМЕДЛЕННО показываем страницу деталей
     carDetailsPage.style.display = 'block';
     setTimeout(() => {
         carDetailsPage.classList.add('active');
     }, 10);
 
-    const catalogCar = state.catalogCars.find(c => c.id === car.car_id);
+    // Получаем полные данные автомобиля из каталога для отображения
+    const catalogCar = state.catalogCars.find(c => c.id === car.car_id); // ← ВАЖНО: используем car.car_id
     const displayCar = catalogCar || car;
 
+    // Проверяем корректность данных автомобиля
     if (!displayCar || !displayCar.name) {
+        console.error('Invalid car data:', displayCar);
         showAlert('Ошибка загрузки данных автомобиля');
         return;
     }
 
-    // 🔥 ПРЯМОЙ ХАРДКОД ПО ИМЕНИ
-    let investmentDays;
-    const name = car.name.toLowerCase();
-    
-    if (name.includes('kia')) investmentDays = 20;
-    else if (name.includes('mazda')) investmentDays = 25;
-    else if (name.includes('audi')) investmentDays = 25;
-    else if (name.includes('toyota corolla') || name.includes('corolla')) investmentDays = 30;
-    else if (name.includes('bmw')) investmentDays = 40;
-    else if (name.includes('toyota camry') || name.includes('camry')) investmentDays = 40;
-    else if (name.includes('mercedes')) investmentDays = 50;
-    else if (name.includes('porsche')) investmentDays = 50;
-    else investmentDays = 30;
-    
-    console.log(`🎯 ХАРДКОД: ${car.name} = ${investmentDays} дней`);
-
-    // Обновляем изображение
+    // Обновляем изображение автомобиля
     const carImageElement = carDetailsPage.querySelector('.car-detail-image');
     const carImageUrl = getCarImage(displayCar);
-    
+    console.log('Loading car image:', carImageUrl, 'for car:', displayCar.name);
+
     carImageElement.innerHTML = `
         <img src="${carImageUrl}" 
              alt="${displayCar.name}" 
@@ -2091,7 +1972,7 @@ function showMyCarDetails(car) {
              onerror="handleImageError(this, '${displayCar.name.replace(/'/g, "\\'")}')">
     `;
 
-    // Обновляем название
+    // Обновляем название автомобиля
     carDetailsPage.querySelector('.car-detail-info h2').textContent = displayCar.name;
 
     // Обновляем статус
@@ -2099,10 +1980,13 @@ function showMyCarDetails(car) {
     statusElement.textContent = car.is_active ? 'В сети' : 'На обслуживании';
     statusElement.className = `car-status ${car.is_active ? 'active' : 'maintenance'}`;
 
-    // Рассчитываем дни
+    // Рассчитываем оставшиеся дни
     const purchaseDate = new Date(car.purchase_date);
     const daysPassed = Math.floor((new Date() - purchaseDate) / (1000 * 60 * 60 * 24));
-    const daysRemaining = Math.max(0, investmentDays - daysPassed);
+    const daysRemaining = Math.max(0, 30 - daysPassed);
+
+    // Добавляем CSS класс для предупреждения если осталось мало дней
+    const daysRemainingClass = daysRemaining <= 7 ? 'warning-text' : '';
 
     // Обновляем статистику
     const statsGrid = carDetailsPage.querySelector('.stats-grid');
@@ -2112,7 +1996,7 @@ function showMyCarDetails(car) {
             <div class="stat-label">Стоимость доли</div>
         </div>
         <div class="stat-item">
-            <div class="stat-value">${displayCar.yield_rate || 1}%</div>
+            <div class="stat-value">1%</div>
             <div class="stat-label">Доходность в день</div>
         </div>
         <div class="stat-item">
@@ -2121,7 +2005,7 @@ function showMyCarDetails(car) {
         </div>
     `;
 
-    // 🔥 ХАРДКОД В ОТОБРАЖЕНИИ
+    // Обновляем описание с информацией об оставшихся днях
     const descriptionSection = carDetailsPage.querySelector('.description-section');
     if (descriptionSection) {
         descriptionSection.innerHTML = `
@@ -2133,17 +2017,11 @@ function showMyCarDetails(car) {
                 </div>
                 <div class="spec-item">
                     <span class="spec-label">Прошло дней:</span>
-                    <span class="spec-value">${daysPassed} из ${investmentDays}</span>
+                    <span class="spec-value">${daysPassed} из 30</span>
                 </div>
                 <div class="spec-item">
                     <span class="spec-label">Осталось дней:</span>
-                    <span class="spec-value">${daysRemaining}</span>
-                </div>
-                <div class="spec-item">
-                    <span class="spec-label">Автоматическаяя продажа:</span>
-                    <span class="spec-value" style="color: #00FF00; font-weight: bold;">
-                        через ${daysRemaining} дней
-                    </span>
+                    <span class="spec-value ${daysRemainingClass}">${daysRemaining}</span>
                 </div>
                 <div class="spec-item">
                     <span class="spec-label">Количество долей:</span>
@@ -2157,24 +2035,26 @@ function showMyCarDetails(car) {
                     <span class="spec-label">Статус:</span>
                     <span class="spec-value ${car.is_active ? 'active-text' : 'maintenance-text'}">${car.is_active ? 'Активен' : 'Завершен'}</span>
                 </div>
-            </div>
-            <div style="margin-top: 16px; padding: 12px; background: #1a1a1a; border-radius: 8px; border-left: 4px solid #00FF00;">
-                <div style="color: #00FF00; font-weight: bold; font-size: 16px;">
-                    🎯 Автоматическаяя продажа через ${daysRemaining} дней
-                </div>
-                <div style="color: #CCCCCC; font-size: 14px; margin-top: 4px;">
-                    Через ${investmentDays} дней с момента покупки автомобиль будет автоматически продан 
-                    и вы получите $${car.purchase_price} обратно на баланс
+                <div class="spec-item">
+                    <span class="spec-label">Автоматическаяя продажа:</span>
+                    <span class="spec-value">${daysRemaining > 0 ? `через ${daysRemaining} дней` : 'завершена'}</span>
                 </div>
             </div>
+            ${daysRemaining <= 7 ? `
+            <div style="background: #332200; border: 1px solid #FFA500; border-radius: 8px; padding: 12px; margin-top: 16px;">
+                <div style="color: #FFA500; font-size: 14px; font-weight: 600; text-align: center;">
+                    ⚠️ Осталось всего ${daysRemaining} дней до автоматической продажи
+                </div>
+            </div>
+            ` : ''}
         `;
     }
 
-    // Убираем кнопку продажи
+    // УБИРАЕМ КНОПКУ ПРОДАЖИ
     const actionBtn = carDetailsPage.querySelector('.action-btn');
     actionBtn.style.display = 'none';
 
-    // Меняем заголовок
+    // Меняем заголовок страницы
     carDetailsPage.querySelector('.page-header h2').textContent = 'Мой автомобиль';
 
     showPage('car-details');
@@ -2266,130 +2146,135 @@ function setupCarDetailsBuyButton(carId) {
 }
 
 function showCatalogCarDetails(car) {
-    console.log('Showing catalog car details:', car);
-    
+    console.log('🔄 showCatalogCarDetails called for car:', car);
+
     const carDetailsPage = document.getElementById('car-details');
     if (!carDetailsPage) {
         console.error('Car details page not found');
         return;
     }
 
-    // НЕМЕДЛЕННО показываем страницу деталей
+    // Показываем страницу деталей
     carDetailsPage.style.display = 'block';
-    setTimeout(() => {
-        carDetailsPage.classList.add('active');
-    }, 10);
 
-    // 🔥 ХАРДКОД: Получаем срок по имени автомобиля
-    let investmentDays;
-    const name = car.name.toLowerCase();
-    
-    if (name.includes('kia')) investmentDays = 20;
-    else if (name.includes('mazda')) investmentDays = 25;
-    else if (name.includes('audi')) investmentDays = 25;
-    else if (name.includes('toyota corolla') || name.includes('corolla')) investmentDays = 30;
-    else if (name.includes('bmw')) investmentDays = 40;
-    else if (name.includes('toyota camry') || name.includes('camry')) investmentDays = 40;
-    else if (name.includes('mercedes')) investmentDays = 50;
-    else if (name.includes('porsche')) investmentDays = 50;
-    else investmentDays = 30;
-    
-    console.log(`🎯 КАТАЛОГ ХАРДКОД: ${car.name} = ${investmentDays} дней`);
+    // ОБНОВЛЯЕМ КОНТЕНТ
+    state.currentCarId = car.id;
 
-    // Обновляем изображение автомобиля
-    const carImageElement = carDetailsPage.querySelector('.car-detail-image');
-    const carImageUrl = getCarImage(car);
-    console.log('Loading car image:', carImageUrl, 'for car:', car.name);
+    // Обновляем изображение
+    carDetailsPage.querySelector('.car-detail-image').innerHTML =
+        `<img src="${getCarImage(car)}" alt="${car.name}" class="car-detail-img" onerror="handleImageError(this, '${car.name}')">`;
 
-    carImageElement.innerHTML = `
-        <img src="${carImageUrl}" 
-             alt="${car.name}" 
-             class="car-detail-img" 
-             onerror="handleImageError(this, '${car.name.replace(/'/g, "\\'")}')">
-    `;
-
-    // Обновляем название автомобиля
+    // Обновляем название
     carDetailsPage.querySelector('.car-detail-info h2').textContent = car.name;
 
     // Обновляем статус
     const statusElement = carDetailsPage.querySelector('.car-status');
-    statusElement.textContent = 'Доступно';
-    statusElement.className = 'car-status active';
+    // Используем единую функцию проверки владения
+    const isOwned = isCarOwned(car.id);
+    statusElement.textContent = isOwned ? 'Приобретено' : 'Доступно';
+    statusElement.className = `car-status ${isOwned ? 'maintenance' : 'active'}`;
 
+    // ВАЖНО: Получаем данные об автомобиле из базы с правильными процентами
+    // Если yield_rate не пришел из API, показываем дефолтные значения
+    const yieldRate = car.yield_rate || car.yield || 1;
+    const investmentDays = car.investment_days || 30;
+
+    // В описание добавьте:
+    const totalReturn = (yieldRate * investmentDays).toFixed(0);
+    const dailyIncome = ((car.price || 0) * (yieldRate / 100)).toFixed(2);
+    const totalIncome = (dailyIncome * investmentDays).toFixed(2);
+    
     // Обновляем статистику
-    const statsGrid = carDetailsPage.querySelector('.stats-grid');
-    statsGrid.innerHTML = `
+    carDetailsPage.querySelector('.stats-grid').innerHTML = `
         <div class="stat-item">
-            <div class="stat-value">$${car.price}</div>
-            <div class="stat-label">Стоимость доли</div>
+            <div class="stat-value">$${car.price || 0}</div>
+            <div class="stat-label">Стоимость</div>
         </div>
         <div class="stat-item">
-            <div class="stat-value">${car.year || '2023'}</div>
-            <div class="stat-label">Год выпуска</div>
+            <div class="stat-value">${car.year || 'Н/Д'}</div>
+            <div class="stat-label">Год</div>
         </div>
         <div class="stat-item">
-            <div class="stat-value">${car.yield_rate || 1}%</div>
-            <div class="stat-label">Доходность в день</div>
+            <div class="stat-value">${yieldRate}%</div>
+            <div class="stat-label">В день</div>
         </div>
     `;
 
-    // 🔥 ХАРДКОД В ОТОБРАЖЕНИИ
+    // Обновляем описание
     const descriptionSection = carDetailsPage.querySelector('.description-section');
     if (descriptionSection) {
         descriptionSection.innerHTML = `
             <h3>Описание</h3>
-            <p>${car.description || 'Описание автомобиля'}</p>
+            <p>${car.description || 'Описание автомобиля временно недоступно'}</p>
             <div class="car-specs">
                 <div class="spec-item">
                     <span class="spec-label">Пробег:</span>
-                    <span class="spec-value">${car.mileage || '0 км'}</span>
+                    <span class="spec-value">${car.mileage || 'Н/Д'}</span>
                 </div>
                 <div class="spec-item">
                     <span class="spec-label">Класс:</span>
-                    <span class="spec-value">${car.category === 'premium' ? 'Премиум' : 'Эконом'}</span>
+                    <span class="spec-value">${car.category === 'economy' ? 'Эконом' : 'Премиум'}</span>
                 </div>
                 <div class="spec-item">
-                    <span class="spec-label">Доступно долей:</span>
-                    <span class="spec-value">${car.available_shares || 0} из ${car.total_shares || 0}</span>
+                    <span class="spec-label">Доходность:</span>
+                    <span class="spec-value">${yieldRate}% в день</span>
                 </div>
                 <div class="spec-item">
                     <span class="spec-label">Срок инвестиции:</span>
-                    <span class="spec-value" style="color: #00FF00; font-weight: bold;">${investmentDays} дней</span>
+                    <span class="spec-value">${investmentDays} дней</span>
                 </div>
                 <div class="spec-item">
-                    <span class="spec-label">Автоматическаяя продажа:</span>
-                    <span class="spec-value" style="color: #00FF00; font-weight: bold;">через ${investmentDays} дней</span>
-                </div>
-                <div class="spec-item">
-                    <span class="spec-label">Доход за весь период:</span>
-                    <span class="spec-value" style="color: #00FF00; font-weight: bold;">
-                        +$${((car.price || 0) * (car.yield_rate || 1) / 100 * investmentDays).toFixed(2)}
+                    <span class="spec-label">Общая доходность:</span>
+                    <span class="spec-value" style="color: #00FF00;">
+                        ${(yieldRate * investmentDays).toFixed(0)}%
                     </span>
                 </div>
-            </div>
-            <div style="margin-top: 16px; padding: 12px; background: #1a1a1a; border-radius: 8px; border-left: 4px solid #00FF00;">
-                <div style="color: #00FF00; font-weight: bold; font-size: 16px;">
-                    🎯 Автоматическаяя продажа через ${investmentDays} дней
+                <div class="spec-item">
+                    <span class="spec-label">Доход в день:</span>
+                    <span class="spec-value" style="color: #00FF00;">
+                        $${((car.price || 0) * (yieldRate / 100)).toFixed(2)}
+                    </span>
                 </div>
-                <div style="color: #CCCCCC; font-size: 14px; margin-top: 4px;">
-                    После ${investmentDays} дней с момента покупки автомобиль будет автоматически продан 
-                    и вы получите полную стоимость доли обратно на баланс
+                <div class="spec-item">
+                    <span class="spec-label">Доход за весь срок:</span>
+                    <span class="spec-value" style="color: #00FF00;">
+                        $${((car.price || 0) * (yieldRate / 100) * investmentDays).toFixed(2)}
+                    </span>
                 </div>
             </div>
         `;
     }
 
-    // Обновляем кнопку покупки
-    const actionBtn = carDetailsPage.querySelector('.action-btn');
-    actionBtn.textContent = 'Купить';
-    actionBtn.className = 'action-btn buy';
-    actionBtn.style.display = 'block';
-    actionBtn.onclick = () => handleDirectPurchase(car.id);
+    // ВАЖНО: НАСТРАИВАЕМ КНОПКУ ПОКУПКИ
+    setTimeout(() => {
+        setupCarDetailsBuyButton(car.id);
+    }, 50);
 
-    // Меняем заголовок страницы
-    carDetailsPage.querySelector('.page-header h2').textContent = 'Детали автомобиля';
+    // Активируем страницу
+    setTimeout(() => {
+        carDetailsPage.classList.add('active');
+    }, 10);
 
-    showPage('car-details');
+    // Обновляем состояние
+    state.currentPage = 'car-details';
+
+    console.log('✅ Car details shown with yield:', yieldRate, '%, days:', investmentDays);
+}
+
+// ДОБАВЬТЕ ЭТУ ФУНКЦИЮ ДЛЯ ПРОВЕРКИ И ВОССТАНОВЛЕНИЯ ОБРАБОТЧИКОВ
+function checkAndFixCarDetailsButton() {
+    if (state.currentPage === 'car-details' && state.currentCarId) {
+        console.log('🔍 Checking car details button...');
+        const actionBtn = document.querySelector('#car-details .action-btn');
+        if (actionBtn && actionBtn.classList.contains('buy') && !actionBtn.disabled) {
+            // Проверяем есть ли обработчик
+            const hasHandler = actionBtn.getAttribute('data-has-handler');
+            if (!hasHandler) {
+                console.log('🔄 Re-adding handler to car details button');
+                setupCarDetailsBuyButton(state.currentCarId);
+            }
+        }
+    }
 }
 
 // ВЫЗЫВАЙТЕ ЭТУ ФУНКЦИЮ ПЕРИОДИЧЕСКИ
@@ -2601,27 +2486,9 @@ function updateMyCarsList() {
 
     carList.innerHTML = state.myCars.map(car => {
         const dailyIncome = (car.purchase_price * 0.01).toFixed(2);
-        
-        // 🔥 ПРЯМОЙ ХАРДКОД ПО ИМЕНИ
-        let investmentDays;
-        const name = car.name.toLowerCase();
-        
-        if (name.includes('kia')) investmentDays = 20;
-        else if (name.includes('mazda')) investmentDays = 25;
-        else if (name.includes('audi')) investmentDays = 25;
-        else if (name.includes('toyota corolla') || name.includes('corolla')) investmentDays = 30;
-        else if (name.includes('bmw')) investmentDays = 40;
-        else if (name.includes('toyota camry') || name.includes('camry')) investmentDays = 40;
-        else if (name.includes('mercedes')) investmentDays = 50;
-        else if (name.includes('porsche')) investmentDays = 50;
-        else investmentDays = 30;
-        
-        const daysLeft = calculateDaysLeft(car.purchase_date, investmentDays);
-        const daysLeftClass = daysLeft.includes('истек') ? 'expired' : 
-                             (daysLeft.includes('1') ? 'warning' : 'normal');
 
         return `
-        <div class="my-car-item" onclick="showMyCarDetails(${JSON.stringify(car).replace(/"/g, '&quot;')})">
+        <div class="my-car-item" onclick="showCarDetails(${car.car_id}, 'fleet')">
             <div class="car-icon">
                 <img src="${getCarImage(car)}" alt="${car.name}" class="car-icon-img" 
                      onerror="handleImageError(this, '${car.name}')">
@@ -2630,14 +2497,7 @@ function updateMyCarsList() {
                 <div class="car-name">${car.name}</div>
                 <div class="car-info">
                     <span class="car-income">+$${dailyIncome}/день</span>
-                    <div class="car-extra-info">
-                        <span class="car-status ${car.is_active ? 'active' : 'maintenance'}">
-                            ${car.is_active ? 'В сети' : 'Обслуживание'}
-                        </span>
-                        <span class="car-days-left ${daysLeftClass}">
-                            ${daysLeft}
-                        </span>
-                    </div>
+                    <span class="car-status ${car.is_active ? 'active' : 'maintenance'}">${car.is_active ? 'В сети' : 'Обслуживание'}</span>
                 </div>
             </div>
             <div class="car-arrow">›</div>

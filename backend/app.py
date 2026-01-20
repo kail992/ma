@@ -109,27 +109,13 @@ def webhook():
 FRONTEND_PATH = os.path.join(os.path.dirname(__file__), '..', 'frontend')
 
 # Serve frontend files
-@app.route('/')
-def serve_frontend():
-    return send_from_directory(FRONTEND_PATH, 'index.html')
-
-@app.route('/<path:path>')
-def serve_static(path):
-    # Просто отдаем файл БЕЗ abort
-    response = send_from_directory(FRONTEND_PATH, path)
-    
-    # ВАЖНО: Отключаем кэш для JS файлов
-    if 'script.js' in path:
-        response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
-        response.headers['Pragma'] = 'no-cache'
-        response.headers['Expires'] = '0'
-        print(f"🚨 Отдаем script.js БЕЗ кэша")
-    
-    return response
+#@app.route('/')
+#def serve_frontend():
+#    return send_from_directory(FRONTEND_PATH, 'index.html')
 
 # УДАЛИ эту функцию - изображения тоже через Nginx
-# @app.route('/images/<path:filename>')
-# def serve_images(filename):
+#@app.route('/images/<path:filename>')
+#def serve_images(filename):
 #     return send_from_directory(os.path.join(FRONTEND_PATH, 'images'), filename)
 
 # API Routes (остаются без изменений)
