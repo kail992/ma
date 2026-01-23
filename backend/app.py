@@ -887,7 +887,7 @@ def crypto_ipn():
                 cursor.execute('''
                     INSERT INTO transactions (user_id, type, amount, description, status)
                     VALUES (?, 'deposit', ?, ?, 'completed')
-                ''', (user_id, amount, f'Пополнение {currency.upper()} через NowPayments'))
+                ''', (user_id, amount, f'Пополнение {currency.upper()} через криптовалюту'))
                 
                 conn.commit()
                 conn.close()
@@ -896,7 +896,6 @@ def crypto_ipn():
                 user = db.get_user_by_id(user_id)
                 if user and user.get('telegram_id'):
                     message = f"✅ Пополнение на ${amount:.2f} успешно зачислено!\n\n" \
-                              f"💳 Новый баланс: ${user['balance'] + amount:.2f}\n" \
                               f"📝 ID транзакции: {payment_id}"
                     send_telegram_notification(user['telegram_id'], message)
                 
@@ -1141,8 +1140,8 @@ def get_available_income():
                     print(f"   - {car_name}: ${income:.2f}")
 
         # ЗАПИСЫВАЕМ УВЕДОМЛЕНИЕ ТОЛЬКО ЕСЛИ ЕСТЬ НОВЫЙ ДОХОД
-        if total_income > 0:
-            db.record_income_notification(user['id'], total_income, income_details)
+        ##if total_income > 0:
+        ##    db.record_income_notification(user['id'], total_income, income_details)
 
         # ВАЖНО: ВОЗВРАЩАЕМ корректный JSON ответ
         return jsonify({
@@ -1208,62 +1207,96 @@ def get_all_transactions():
 @app.route('/api/user/claim-income', methods=['POST'])
 def claim_income():
     try:
-        data = request.get_json()
+        data = request.get_json() or {}
         telegram_id = data.get('telegram_id')
-        
+
         if not telegram_id:
             return jsonify({'success': False, 'message': 'Telegram ID не указан'})
-        
+
         # Получаем пользователя
         user = db.get_user(telegram_id)
         if not user:
             return jsonify({'success': False, 'message': 'Пользователь не найден'})
-        
-        # Получаем доступный доход
+
+        # Деактивируем просроченные авто (чтобы не начислять им доход)
+        db.deactivate_expired_cars()
+
+        # Считаем доступный доход
         available_income, income_details = db.get_available_income(user['id'])
-        
+
         if available_income <= 0:
             return jsonify({'success': False, 'message': 'Нет доступного дохода'})
-        
-        # Начисляем доход на баланс
+
+        # Единый timestamp на весь запрос
+        now_ts = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+        # ✅ Начисляем доход на баланс пользователя
         db.update_balance(user['id'], available_income)
-        
-        # Обновляем last_income_date для всех автомобилей
+
+        # ✅ Обновляем last_income_date ТОЛЬКО тем авто, по которым реально начисляли
         conn = db.get_connection()
         cursor = conn.cursor()
-        
-        # Обновляем last_income_date для всех активных автомобилей пользователя
-        cursor.execute('''
-                       UPDATE user_cars 
-                       SET last_income_date = CURRENT_TIMESTAMP 
-                       WHERE user_id = ? AND is_active = TRUE
-                       ''', (user['id'],))
-        
+
+        for detail in income_details:
+            user_car_id = detail.get('user_car_id')
+            if not user_car_id:
+                conn.close()
+                return jsonify({
+                    'success': False,
+                    'message': 'income_details missing user_car_id. Add it in get_available_income().'
+                })
+
+            cursor.execute('''
+                UPDATE user_cars
+                SET last_income_date = ?
+                WHERE id = ? AND user_id = ? AND is_active = TRUE
+            ''', (now_ts, user_car_id, user['id']))
+
         conn.commit()
         conn.close()
-        
-        # Создаем транзакцию дохода
+
+        # ✅ Транзакции дохода + ✅ реферальные начисления
         for detail in income_details:
+            income_amount = round(float(detail.get('income', 0) or 0), 6)
+            if income_amount <= 0:
+                continue
+
+            # 1) Транзакция дохода пользователю
             db.create_transaction(
-                user['id'], 
-                'income', 
-                detail['income'],
-                f'Доход с {detail["car_name"]} ({detail["days_calculated"]} дней по {detail["yield_rate"]}%)',
-                None
+                user['id'],
+                'income',
+                income_amount,
+                f'Доход с {detail.get("car_name", "Авто")} ({detail.get("days_calculated", 0)} дней по {detail.get("yield_rate", 0)}%)',
+                detail.get('car_id')
             )
-        
-        # Получаем новый баланс
+
+            # 2) Реферальный доход рефереру
+            db.process_referral_income(user['id'], income_amount)
+
+        # ✅ ВАЖНО: закрываем pending-уведомления о доходе (чтобы следующее уведомление могло прийти снова)
+        try:
+            if hasattr(db, "clear_pending_income_notifications"):
+                db.clear_pending_income_notifications(user['id'])
+            else:
+                print("⚠️ clear_pending_income_notifications() not found in Database")
+        except Exception as e:
+            print(f"⚠️ Failed to clear pending income notifications: {e}")
+
+        # Новый баланс
         new_balance = db.get_user_balance(telegram_id)
-        
+
         return jsonify({
             'success': True,
             'amount': available_income,
             'new_balance': new_balance,
-            'details': income_details
+            'details': income_details,
+            'notification_cleared': True
         })
-        
+
     except Exception as e:
         print(f"❌ Error claiming income: {e}")
+        import traceback
+        traceback.print_exc()
         return jsonify({'success': False, 'message': str(e)})
 
 
@@ -1576,9 +1609,13 @@ def get_user_cars():
     if not user:
         return jsonify({'error': 'User not found'}), 404
 
+    # Сначала удаляем автомобили, срок которых истёк
+    db.remove_expired_cars()
+
     # Начисляем ежедневный доход перед получением автомобилей
     db.calculate_daily_income_for_user(user['id'])
 
+    # Получаем оставшиеся активные автомобили пользователя
     user_cars = db.get_user_cars(user['id'])
     return jsonify({'cars': user_cars})
 

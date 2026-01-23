@@ -34,7 +34,7 @@ class CarShareBot:
             while True:
                 try:
                     self.process_income_notifications()
-                    time.sleep(30)  # Проверяем каждые 30 секунд
+                    time.sleep(600)  # Проверяем каждые 30 секунд
                 except Exception as e:
                     logger.error(f"Error in notification checker: {e}")
                     time.sleep(60)
@@ -47,79 +47,62 @@ class CarShareBot:
         """Обработка ожидающих уведомлений о доходе"""
         try:
             from database import Database
+            import time
+
             db = Database()
 
-            notifications = db.get_pending_income_notifications()
+            # 1) СНАЧАЛА создаём новые уведомления (если доход появился)
+            #    (available-income endpoint больше этого не делает, как и нужно)
+            try:
+                if hasattr(db, "generate_income_notifications"):
+                    db.generate_income_notifications()
+                else:
+                    logger.warning("⚠️ db.generate_income_notifications() not found. Add it to database.py")
+            except Exception as e:
+                logger.error(f"❌ Error generating income notifications: {e}")
+
+            # 2) Теперь отправляем pending
+            notifications = db.get_pending_income_notifications() or []
 
             if notifications:
                 logger.info(f"📨 Found {len(notifications)} pending income notifications")
 
-            for notification in notifications:
-                user_id = notification['user_id']
-                amount = notification['amount']
-                details = notification['details']
+            # 3) Простейший анти-спам в рамках процесса (на случай дублей/двойного чтения)
+            #    Это НЕ заменяет защиту в БД, но спасает от "вдруг пошло пачкой"
+            if not hasattr(self, "_last_income_notif_ts"):
+                self._last_income_notif_ts = {}  # user_id -> last_ts
 
-                # Получаем telegram_id пользователя
+            now = time.time()
+
+            for notification in notifications:
+                user_id = notification.get("user_id")
+                amount = notification.get("amount")
+                details = notification.get("details")
+                notif_id = notification.get("id")
+
+                if user_id is None or notif_id is None:
+                    logger.error(f"❌ Bad notification row: {notification}")
+                    continue
+
+                # не отправляем одному юзеру чаще чем раз в 120 секунд (защита "от пачки")
+                last_ts = self._last_income_notif_ts.get(user_id, 0)
+                if now - last_ts < 120:
+                    logger.warning(f"⚠️ Skip spam-protection for user {user_id} (notif_id={notif_id})")
+                    continue
+
                 user = db.get_user_by_id(user_id)
-                if user and user.get('telegram_id'):
-                    # Отправляем уведомление
-                    if self.send_income_notification_api(user['telegram_id'], amount, details):
-                        # Помечаем как отправленное
-                        db.mark_notification_sent(notification['id'])
-                        logger.info(f"✅ Income notification sent to user {user_id} (${amount:.2f})")
+                if user and user.get("telegram_id"):
+                    if self.send_income_notification_api(user["telegram_id"], amount, details):
+                        db.mark_notification_sent(notif_id)
+                        self._last_income_notif_ts[user_id] = now
+                        logger.info(f"✅ Income notification sent to user {user_id} (${float(amount):.2f})")
                     else:
                         logger.error(f"❌ Failed to send notification to user {user_id}")
                 else:
-                    logger.error(f"❌ User not found for notification: {notification}")
+                    logger.error(f"❌ User not found / no telegram_id for notification: {notification}")
 
         except Exception as e:
             logger.error(f"Error processing income notifications: {e}")
-
-    def send_income_notification_api(self, chat_id, amount, income_details):
-        """Отправка уведомления о НАЧИСЛЕННОМ доходе с кнопкой получения (используя API напрямую)"""
-        try:
-            message = f"""
-💰 <b>На ваш счет поступил доход!</b>
-
-💎 Нажмите кнопку "Получить прибыль" в кошельке чтобы зачислить средства на баланс
-❗ Необходимо забрать существующий доход в течении 24-х часов чтобы получить новый!
-
-<b>Следующее начисление через 24 часа</b>
-            """
-
-            # Создаем инлайн клавиатуру
-            keyboard = [
-                [InlineKeyboardButton(
-                    text="💰 Получить прибыль",
-                    web_app=WebAppInfo(url=WEB_APP_URL)
-                )]
-            ]
-            reply_markup = InlineKeyboardMarkup(keyboard)
-
-            # Отправляем сообщение через API
-            payload = {
-                "chat_id": chat_id,
-                "text": message,
-                "parse_mode": "HTML",
-                "reply_markup": reply_markup.to_json()
-            }
-
-            response = requests.post(
-                f"{self.base_url}/sendMessage",
-                json=payload,
-                timeout=10
-            )
-
-            if response.status_code == 200:
-                logger.info(f"✅ Income notification sent to {chat_id}")
-                return True
-            else:
-                logger.error(f"❌ Failed to send income notification: {response.text}")
-                return False
-
-        except Exception as e:
-            logger.error(f"❌ Error sending income notification: {e}")
-            return False
 
     def create_main_keyboard(self, referral_code=None):
         """Создает основную клавиатуру с кнопками"""

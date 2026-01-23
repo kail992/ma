@@ -1937,34 +1937,38 @@ function showCarDetails(carId, source = 'catalog') {
 function showMyCarDetails(car) {
     console.log('Showing my car details:', car);
 
+    // Если авто завершено, скрываем карточку и выходим
+    if (!car.is_active) {
+        const carDetailsPage = document.getElementById('car-details');
+        if (carDetailsPage) carDetailsPage.style.display = 'none';
+        return;
+    }
+
     const carDetailsPage = document.getElementById('car-details');
     if (!carDetailsPage) {
         console.error('Car details page not found');
         return;
     }
 
-    // НЕМЕДЛЕННО показываем страницу деталей
+    // Показываем страницу деталей
     carDetailsPage.style.display = 'block';
     setTimeout(() => {
         carDetailsPage.classList.add('active');
     }, 10);
 
-    // Получаем полные данные автомобиля из каталога для отображения
-    const catalogCar = state.catalogCars.find(c => c.id === car.car_id); // ← ВАЖНО: используем car.car_id
+    // Получаем полные данные автомобиля из каталога
+    const catalogCar = state.catalogCars.find(c => c.id === car.car_id);
     const displayCar = catalogCar || car;
 
-    // Проверяем корректность данных автомобиля
     if (!displayCar || !displayCar.name) {
         console.error('Invalid car data:', displayCar);
         showAlert('Ошибка загрузки данных автомобиля');
         return;
     }
 
-    // Обновляем изображение автомобиля
+    // Обновляем изображение
     const carImageElement = carDetailsPage.querySelector('.car-detail-image');
     const carImageUrl = getCarImage(displayCar);
-    console.log('Loading car image:', carImageUrl, 'for car:', displayCar.name);
-
     carImageElement.innerHTML = `
         <img src="${carImageUrl}" 
              alt="${displayCar.name}" 
@@ -1972,23 +1976,30 @@ function showMyCarDetails(car) {
              onerror="handleImageError(this, '${displayCar.name.replace(/'/g, "\\'")}')">
     `;
 
-    // Обновляем название автомобиля
+    // Название авто
     carDetailsPage.querySelector('.car-detail-info h2').textContent = displayCar.name;
 
-    // Обновляем статус
+    // Статус
     const statusElement = carDetailsPage.querySelector('.car-status');
-    statusElement.textContent = car.is_active ? 'В сети' : 'На обслуживании';
+    statusElement.textContent = car.is_active ? 'В сети' : 'Завершено';
     statusElement.className = `car-status ${car.is_active ? 'active' : 'maintenance'}`;
 
     // Рассчитываем оставшиеся дни
-    const purchaseDate = new Date(car.purchase_date);
-    const daysPassed = Math.floor((new Date() - purchaseDate) / (1000 * 60 * 60 * 24));
-    const daysRemaining = Math.max(0, 30 - daysPassed);
+    const oneDay = 1000 * 60 * 60 * 24;
+    function calculateDaysPassed(dateStr) {
+        const today = new Date();
+        const purchase = new Date(dateStr);
+        const utcToday = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+        const utcPurchase = Date.UTC(purchase.getFullYear(), purchase.getMonth(), purchase.getDate());
+        return Math.floor((utcToday - utcPurchase) / oneDay);
+    }
 
-    // Добавляем CSS класс для предупреждения если осталось мало дней
+    const daysPassed = calculateDaysPassed(car.purchase_date);
+    const investmentDays = car.investment_days ?? 30;
+    const daysRemaining = Math.max(0, investmentDays - daysPassed);
     const daysRemainingClass = daysRemaining <= 7 ? 'warning-text' : '';
 
-    // Обновляем статистику
+    // Статистика
     const statsGrid = carDetailsPage.querySelector('.stats-grid');
     statsGrid.innerHTML = `
         <div class="stat-item">
@@ -2005,7 +2016,7 @@ function showMyCarDetails(car) {
         </div>
     `;
 
-    // Обновляем описание с информацией об оставшихся днях
+    // Описание автомобиля
     const descriptionSection = carDetailsPage.querySelector('.description-section');
     if (descriptionSection) {
         descriptionSection.innerHTML = `
@@ -2014,10 +2025,6 @@ function showMyCarDetails(car) {
                 <div class="spec-item">
                     <span class="spec-label">Дата покупки:</span>
                     <span class="spec-value">${new Date(car.purchase_date).toLocaleDateString('ru-RU')}</span>
-                </div>
-                <div class="spec-item">
-                    <span class="spec-label">Прошло дней:</span>
-                    <span class="spec-value">${daysPassed} из 30</span>
                 </div>
                 <div class="spec-item">
                     <span class="spec-label">Осталось дней:</span>
@@ -2036,7 +2043,7 @@ function showMyCarDetails(car) {
                     <span class="spec-value ${car.is_active ? 'active-text' : 'maintenance-text'}">${car.is_active ? 'Активен' : 'Завершен'}</span>
                 </div>
                 <div class="spec-item">
-                    <span class="spec-label">Автоматическаяя продажа:</span>
+                    <span class="spec-label">Автоматическая продажа:</span>
                     <span class="spec-value">${daysRemaining > 0 ? `через ${daysRemaining} дней` : 'завершена'}</span>
                 </div>
             </div>
@@ -2050,11 +2057,11 @@ function showMyCarDetails(car) {
         `;
     }
 
-    // УБИРАЕМ КНОПКУ ПРОДАЖИ
+    // Убираем кнопку продажи
     const actionBtn = carDetailsPage.querySelector('.action-btn');
-    actionBtn.style.display = 'none';
+    if (actionBtn) actionBtn.style.display = 'none';
 
-    // Меняем заголовок страницы
+    // Заголовок страницы
     carDetailsPage.querySelector('.page-header h2').textContent = 'Мой автомобиль';
 
     showPage('car-details');
@@ -2473,7 +2480,10 @@ function updateMyCarsList() {
     const carList = document.querySelector('.car-list');
     if (!carList) return;
 
-    if (state.myCars.length === 0) {
+    // Фильтруем только активные автомобили
+    const activeCars = state.myCars.filter(car => car.is_active);
+
+    if (activeCars.length === 0) {
         carList.innerHTML = `
             <div style="text-align: center; padding: 40px; color: #666;">
                 <div style="font-size: 48px; margin-bottom: 16px;">🚗</div>
@@ -2484,7 +2494,7 @@ function updateMyCarsList() {
         return;
     }
 
-    carList.innerHTML = state.myCars.map(car => {
+    carList.innerHTML = activeCars.map(car => {
         const dailyIncome = (car.purchase_price * 0.01).toFixed(2);
 
         return `
@@ -2505,6 +2515,7 @@ function updateMyCarsList() {
         `;
     }).join('');
 }
+
 
 // Обновление списка операций
 function updateActivitiesList() {
@@ -2972,58 +2983,69 @@ async function completeDirectPurchase(car) {
 }
 
 // Добавьте эту функцию для криптопополнения
-async function showCryptoDeposit() {
+async function showCryptoModal() {
     if (isModalOpen) return;
     isModalOpen = true;
 
     try {
-        const modal = createModal('Криптопополнение');
-
-        // Загружаем список валют
-        const currenciesResponse = await fetch(`${API_BASE}/crypto/currencies`);
-        const currenciesData = await currenciesResponse.json();
+        const modal = createModal('Пополнение баланса');
 
         const content = document.createElement('div');
         content.innerHTML = `
-            <div style="margin-bottom: 20px;">
-                <div style="color: #CCC; margin-bottom: 8px;">Сумма ($)</div>
-                <input type="number" id="cryptoAmount" 
-                       value="50" min="10" max="1000"
-                       style="width: 100%; padding: 16px; background: #2A2A2A; 
-                              border: 1px solid #444; border-radius: 12px; 
-                              color: white; font-size: 16px;">
+            <div style="color: #CCC; margin-bottom: 20px; text-align: center;">
+                <div style="font-size: 24px; font-weight: 800; color: #FFFFFF; margin-bottom: 8px;">
+                    $${state.userBalance.toFixed(2)}
+                </div>
+                <div style="font-size: 14px; color: #CCC;">Текущий баланс</div>
             </div>
-            
-            <div style="margin-bottom: 20px;">
-                <div style="color: #CCC; margin-bottom: 8px;">Криптовалюта</div>
-                <select id="cryptoCurrency" style="width: 100%; padding: 16px; 
-                       background: #2A2A2A; border: 1px solid #444; 
-                       border-radius: 12px; color: white; font-size: 16px;">
-                    ${currenciesData.currencies.map(currency => 
-                        `<option value="${currency.code}">${currency.name}</option>`
-                    ).join('')}
-                </select>
+
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;">
+                <!-- Кнопка криптопополнения -->
+                <button id="cryptoDepositBtn" style="
+                    width: 100%;
+                    padding: 18px;
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    border: none;
+                    border-radius: 12px;
+                    color: #FFFFFF;
+                    font-weight: 700;
+                    font-size: 16px;
+                    cursor: pointer;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 10px;
+                ">
+                    <span style="font-size: 20px;">₿</span>
+                    Пополнить криптовалютой
+                </button>
             </div>
-            
-            <button id="createCryptoPayment" style="width: 100%; padding: 18px; 
-                   background: #FFFFFF; border: none; border-radius: 12px; 
-                   color: #000000; font-weight: 700; font-size: 16px; 
-                   cursor: pointer; margin-bottom: 12px;">
-                Создать платеж
-            </button>
-            
-            <button class="close-btn" style="width: 100%; padding: 12px; 
-                   background: transparent; border: 1px solid #666; 
-                   border-radius: 12px; color: #CCC;">
+
+            <div style="background: #2A2A2A; border-radius: 12px; padding: 16px; margin-bottom: 20px;">
+                <div style="color: #CCC; font-size: 14px; text-align: center;">
+                    💎 <strong>Криптопополнение</strong><br>
+                    • Поддержка BTC, ETH, USDT, TON<br>
+                    • Мин. сумма: $10<br>
+                    • Средства зачисляются автоматически
+                </div>
+            </div>
+
+            <button class="close-btn" style="
+                width: 100%;
+                padding: 12px;
+                background: transparent;
+                border: 1px solid #666;
+                border-radius: 12px;
+                color: #CCC;
+            ">
                 Отмена
             </button>
         `;
 
-        content.querySelector('#createCryptoPayment').addEventListener('click', async () => {
-            const amount = parseFloat(content.querySelector('#cryptoAmount').value);
-            const currency = content.querySelector('#cryptoCurrency').value;
-
-            await createCryptoPayment(amount, currency);
+        // Обработчики событий
+        content.querySelector('#cryptoDepositBtn').addEventListener('click', () => {
+            closeModal();
+            showCryptoCurrencySelection();
         });
 
         content.querySelector('.close-btn').addEventListener('click', () => {
@@ -3035,11 +3057,12 @@ async function showCryptoDeposit() {
         currentModal = modal;
 
     } catch (error) {
-        console.error('Error showing crypto deposit:', error);
-        showAlert('Ошибка загрузки криптовалют');
+        console.error('Error showing crypto modal:', error);
+        showAlert('Ошибка открытия меню пополнения');
         isModalOpen = false;
     }
 }
+
 
 // Обновите функцию loadRealUserData чтобы она вызывала начисление дохода
 async function loadRealUserData() {
@@ -3725,26 +3748,6 @@ async function showCryptoModal() {
                     <span style="font-size: 20px;">₿</span>
                     Пополнить криптовалютой
                 </button>
-
-                <!-- Кнопка демо-пополнения -->
-                <button id="demoDepositBtn" style="
-                    width: 100%;
-                    padding: 18px;
-                    background: #FFFFFF;
-                    border: none;
-                    border-radius: 12px;
-                    color: #000000;
-                    font-weight: 700;
-                    font-size: 16px;
-                    cursor: pointer;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    gap: 10px;
-                ">
-                    <span style="font-size: 20px;">⚡</span>
-                    Демо-пополнение ($100)
-                </button>
             </div>
 
             <div style="background: #2A2A2A; border-radius: 12px; padding: 16px; margin-bottom: 20px;">
@@ -3774,11 +3777,6 @@ async function showCryptoModal() {
             showCryptoCurrencySelection();
         });
 
-        content.querySelector('#demoDepositBtn').addEventListener('click', () => {
-            closeModal();
-            addDemoFunds();
-        });
-
         content.querySelector('.close-btn').addEventListener('click', () => {
             closeModal();
         });
@@ -3793,6 +3791,7 @@ async function showCryptoModal() {
         isModalOpen = false;
     }
 }
+
 
 function showCryptoCurrencySelection() {
     try {
@@ -4192,7 +4191,9 @@ function showCryptoAddressModal(paymentInfo) {
             <div style="color: #FFFFFF; font-weight: 600; margin-bottom: 8px;">📋 Инструкция:</div>
             <div style="color: #CCC; font-size: 12px;">
                 1. Отправьте <strong>ровно ${displayAmount} ${displayCurrency}</strong><br>
-                2. Средства зачислятся автоматически после подтверждения в блокчейне
+                2. Средства зачислятся автоматически после подтверждения в блокчейне<br><br>
+                <strong>ВНИМАНИЕ! После оплаты вы можете сразу ЗАКРЫТЬ окно, средства поступят</strong><br>
+                <strong>вам на счёт АВТОМАТИЧЕСКИ</strong>
             </div>
         </div>
         
@@ -4422,6 +4423,10 @@ function showWithdrawForm() {
             <div style="display: flex; justify-content: space-between;">
                 <span style="color: #CCC;">К получению:</span>
                 <span style="color: #00FF00; font-weight: 600;" id="netAmount">$${(state.userBalance - 1).toFixed(2)}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span style="color: #CCC;">Минимальный вывод:</span>
+                <span style="color: #FFFFFF; font-weight: 600;">$2.00</span>
             </div>
         </div>
 

@@ -524,6 +524,39 @@ class Database:
         conn.commit()
         conn.close()
 
+    def remove_expired_cars(self):
+        """Удаляет все автомобили, у которых срок истёк, и возвращает деньги пользователю"""
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        try:
+            # Берём все активные авто
+            cursor.execute('''
+                SELECT uc.id, uc.user_id, uc.car_id, uc.purchase_price, c.investment_days, uc.purchase_date
+                FROM user_cars uc
+                JOIN cars c ON uc.car_id = c.id
+                WHERE uc.is_active = TRUE
+            ''')
+            user_cars = cursor.fetchall()
+
+            for car in user_cars:
+                user_car_id, user_id, car_id, purchase_price, investment_days, purchase_date = car
+                days_passed = int((datetime.now() - datetime.strptime(purchase_date, "%Y-%m-%d %H:%M:%S")).days)
+
+                if days_passed >= investment_days:
+                    # Возврат денег пользователю
+                    cursor.execute('UPDATE users SET balance = balance + ? WHERE id = ?', (purchase_price, user_id))
+
+                    # Создаём транзакцию
+                    self.create_transaction(user_id, purchase_price, f"Автопродажа авто {car_id}")
+
+                    # Полное удаление авто из базы
+                    cursor.execute('DELETE FROM user_cars WHERE id = ?', (user_car_id,))
+                    print(f"Авто {car_id} пользователя {user_id} удалено после окончания срока")
+
+            conn.commit()
+        finally:
+            conn.close()
+
     def create_user(self, telegram_id, username, first_name, last_name):
         conn = self.get_connection()
         cursor = conn.cursor()
@@ -891,21 +924,6 @@ class Database:
         except Exception as e:
             return False, str(e)
 
-    def get_referral_percentage(self, referrals_count):
-        """Определяем процент в зависимости от количества рефералов с покупками"""
-        if referrals_count >= 100:
-            return 0.5  # 0.5%
-        elif referrals_count >= 50:
-            return 0.4  # 0.4%
-        elif referrals_count >= 20:
-            return 0.2  # 0.2%
-        elif referrals_count >= 10:
-            return 0.2  # 0.2%
-        elif referrals_count >= 1:
-            return 0.1  # 0.1%
-        else:
-            return 0.0
-
     def fix_withdrawal_table(self):
         """Исправление таблицы withdrawal_requests"""
         conn = self.get_connection()
@@ -1056,6 +1074,30 @@ class Database:
                 )
 
         conn.close()
+
+    def get_referral_percentage(self, referrals_count: int) -> float:
+        """
+        Возвращает процент (в процентах) от дневного дохода реферала,
+        который получает реферер, в зависимости от количества рефералов с покупками.
+        Таблица:
+        1-9   = 0.1%
+        10-19 = 0.2%
+        20-49 = 0.2%
+        50-99 = 0.4%
+        100+  = 0.5%
+        """
+        if referrals_count >= 100:
+            return 0.5
+        if referrals_count >= 50:
+            return 0.4
+        if referrals_count >= 20:
+            return 0.2
+        if referrals_count >= 10:
+            return 0.2
+        if referrals_count >= 1:
+            return 0.1
+        return 0.0
+
 
     def get_referral_stats(self, user_id):
         """Получение статистики по рефералам"""
@@ -1783,6 +1825,8 @@ class Database:
                     total_income += total_car_income
 
                     income_details.append({
+                        'user_car_id': user_car_id,   # ← ВАЖНО, добавили
+                        'car_id': car_id,
                         'car_name': car_name,
                         'income': total_car_income,
                         'days_calculated': days_to_calculate,
@@ -2116,17 +2160,64 @@ class Database:
             print(f"Error getting transactions: {e}")
             return []
 
+    def clear_pending_income_notifications(self, user_id):
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        try:
+            cursor.execute('''
+                UPDATE income_notifications
+                SET notified = TRUE
+                WHERE user_id = ? AND notified = FALSE
+            ''', (user_id,))
+            conn.commit()
+        finally:
+            conn.close()
+
+    def generate_income_notifications(self):
+        """
+        Создаёт уведомления для пользователей, у которых появился доступный доход.
+        Важно: record_income_notification уже защищён от дублей.
+        """
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        try:
+            # Берём всех пользователей, у кого есть активные авто
+            cursor.execute('''
+                SELECT DISTINCT user_id
+                FROM user_cars
+                WHERE is_active = TRUE
+            ''')
+            user_ids = [row[0] for row in cursor.fetchall()]
+        finally:
+            conn.close()
+
+        # Для каждого пользователя считаем доход и, если он > 0, создаём уведомление
+        for user_id in user_ids:
+            total_income, income_details = self.get_available_income(user_id)
+            if total_income > 0:
+                self.record_income_notification(user_id, total_income, income_details)
+
     def record_income_notification(self, user_id, amount, income_details):
-        """Запись уведомления о начисленном доходе"""
+        """Запись уведомления о начисленном доходе (без дублей)"""
         conn = self.get_connection()
         cursor = conn.cursor()
 
         try:
-            # Создаем запись о начислении для последующей отправки уведомления
+            # 1) Если уже есть pending-уведомление — новое не создаем
             cursor.execute('''
-                           INSERT INTO income_notifications (user_id, amount, details, created_at, notified)
-                           VALUES (?, ?, ?, CURRENT_TIMESTAMP, FALSE)
-                           ''', (user_id, amount, json.dumps(income_details)))
+                SELECT 1
+                FROM income_notifications
+                WHERE user_id = ? AND notified = FALSE
+                LIMIT 1
+            ''', (user_id,))
+            if cursor.fetchone():
+                return False  # уже есть уведомление в очереди
+
+            # 2) Иначе создаем
+            cursor.execute('''
+                INSERT INTO income_notifications (user_id, amount, details, created_at, notified)
+                VALUES (?, ?, ?, CURRENT_TIMESTAMP, FALSE)
+            ''', (user_id, amount, json.dumps(income_details)))
 
             conn.commit()
             return True
@@ -2748,6 +2839,58 @@ class Database:
 
         conn.close()
         return payments
+
+    def apply_referral_bonus_on_first_purchase(self, buyer_user_id, purchase_amount):
+        """
+        Начисляет реферальный бонус ТОЛЬКО при первой покупке реферала
+        """
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        try:
+            # Ищем реферала, который ещё не покупал
+            cursor.execute("""
+                SELECT id, referrer_id
+                FROM referrals
+                WHERE referred_id = ?
+                AND (has_purchased IS NULL OR has_purchased = 0)
+                LIMIT 1
+            """, (buyer_user_id,))
+            referral = cursor.fetchone()
+
+            # Если не реферал или бонус уже выдан — выходим
+            if not referral:
+                return
+
+            referral_id, referrer_id = referral
+
+            # ===== БОНУС =====
+            # ПРОСТОЙ ВАРИАНТ: 5% от первой покупки
+            bonus = round(purchase_amount * 0.05, 2)
+
+            if bonus <= 0:
+                return
+
+            # Начисляем деньги рефереру
+            cursor.execute(
+                "UPDATE users SET balance = balance + ? WHERE id = ?",
+                (bonus, referrer_id)
+            )
+
+            # Помечаем, что бонус уже выдан
+            cursor.execute(
+                "UPDATE referrals SET has_purchased = 1 WHERE id = ?",
+                (referral_id,)
+            )
+
+            conn.commit()
+            print(f"Реферальный бонус {bonus}$ начислен пользователю {referrer_id}")
+
+        except Exception as e:
+            conn.rollback()
+            print("Ошибка реферального бонуса:", e)
+        finally:
+            conn.close()
+
 
     def process_daily_income(self):
         """Начисление ежедневного дохода всем пользователям"""
